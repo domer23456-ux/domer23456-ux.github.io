@@ -100,29 +100,83 @@
     .typing span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
 
-    /* Файлы */
+    /* Файлы (МАГИЯ ЗДЕСЬ) */
     .files-block { 
         align-self: flex-start; max-width: 95%; width: 100%; 
-        display: flex; flex-direction: column; gap: 12px; 
-        animation: bubbleIn 0.5s forwards; opacity: 0; 
+        display: flex; flex-direction: column; gap: 14px; 
+        perspective: 1200px;
     }
+    
     .file-card { 
         display: flex; align-items: center; gap: 16px; padding: 16px 18px; 
         background: linear-gradient(145deg, #1e1e1e, #151515); 
         border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; 
-        color: var(--text); text-decoration: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        color: var(--text); text-decoration: none; 
         box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+        position: relative;
+        overflow: hidden;
+        /* Начальное состояние для анимации */
+        opacity: 0;
+        transform: translateY(-50px) scale(0.8) rotateX(30deg);
+        filter: blur(10px);
+        transition: all 0.4s ease;
     }
+
+    /* Анимация вылета */
+    .file-card.animate-in {
+        animation: epicReveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes epicReveal {
+        0% {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.8) rotateX(30deg);
+            filter: blur(10px);
+            box-shadow: 0 0 60px rgba(255,255,255,0.8);
+        }
+        50% {
+            filter: blur(0);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotateX(0);
+            filter: blur(0);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+    }
+
+    /* Блик по карточке */
+    .file-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 50%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        transform: skewX(-20deg);
+        animation: shine 3s infinite;
+    }
+
+    @keyframes shine {
+        0% { left: -100%; }
+        20% { left: 200%; }
+        100% { left: 200%; }
+    }
+
     .file-card:hover { 
-        border-color: rgba(255,255,255,0.25); 
-        transform: translateY(-4px) scale(1.02); 
-        box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+        border-color: rgba(255,255,255,0.3); 
+        transform: translateY(-5px) scale(1.02); 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 0 20px rgba(255,255,255,0.05); 
     }
+    
     .file-icon { 
         width: 48px; height: 48px; border-radius: 14px; 
         background: rgba(255,255,255,0.08); display: flex; 
         align-items: center; justify-content: center; font-size: 24px; 
+        transition: transform 0.3s;
     }
+    .file-card:hover .file-icon { transform: scale(1.1) rotate(5deg); }
+    
     .file-info { flex: 1; min-width: 0; }
     .file-name { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -130,11 +184,22 @@
     .file-btn { 
         font-size: 13px; padding: 10px 18px; border-radius: 12px; 
         font-weight: 700; background: #fff; color: #000; cursor: pointer; border: none; 
-        transition: all 0.2s; 
+        transition: all 0.2s; position: relative; z-index: 2;
     }
     .file-btn:hover { transform: scale(1.05); background: #e0e0e0; }
     .file-btn:active { transform: scale(0.95); }
     .file-btn:disabled { opacity: 0.6; cursor: wait; transform: scale(0.95); }
+
+    /* Искры */
+    .sparkle {
+        position: absolute;
+        width: 6px; height: 6px;
+        background: #fff;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10;
+        box-shadow: 0 0 10px #fff, 0 0 20px #44ff88;
+    }
 
     /* Поле ввода */
     .input-area { 
@@ -191,7 +256,6 @@
 const TRIGGER = "обнова";
 
 // === ЗВУКИ (Web Audio API) ===
-// Инициализируем аудио-контекст (браузеры разрешают звук только после клика)
 let audioCtx = null;
 function initAudio() {
     if (!audioCtx) {
@@ -203,50 +267,74 @@ function playSound(type) {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
     const now = audioCtx.currentTime;
 
     if (type === 'send') {
-        // Звук отправки (короткий "поп")
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
         osc.type = 'sine';
         osc.frequency.setValueAtTime(600, now);
         osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
         gain.gain.setValueAtTime(0.1, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.1);
-    } else if (type === 'receive') {
-        // Звук получения (двойной "дзинь")
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(800, now);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.1);
-        
-        setTimeout(() => {
-            const osc2 = audioCtx.createOscillator();
-            const gain2 = audioCtx.createGain();
-            osc2.connect(gain2);
-            gain2.connect(audioCtx.destination);
-            osc2.type = 'triangle';
-            osc2.frequency.setValueAtTime(1200, audioCtx.currentTime);
-            gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-            osc2.start(audioCtx.currentTime);
-            osc2.stop(audioCtx.currentTime + 0.15);
-        }, 80);
+        osc.start(now); osc.stop(now + 0.1);
+    } else if (type === 'files_appear') {
+        // Красивый аккорд "Та-да" (C, E, G)
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+            osc.start(now + (i * 0.1)); 
+            osc.stop(now + (i * 0.1) + 0.8);
+        });
     } else if (type === 'click') {
-        // Звук клика
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
         osc.type = 'square';
         osc.frequency.setValueAtTime(400, now);
         gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.05);
+        osc.start(now); osc.stop(now + 0.05);
+    }
+}
+
+// === ИСКРЫ ===
+function createSparkles(element) {
+    const rect = element.getBoundingClientRect();
+    const chatRect = document.querySelector('.chat').getBoundingClientRect();
+    const relativeX = rect.left - chatRect.left;
+    const relativeY = rect.top - chatRect.top;
+
+    for (let i = 0; i < 15; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        // Ставим искру в случайное место на карточке
+        sparkle.style.left = (relativeX + Math.random() * rect.width) + 'px';
+        sparkle.style.top = (relativeY + Math.random() * rect.height) + 'px';
+        
+        document.querySelector('.chat').appendChild(sparkle);
+
+        // Анимация полета искры
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 50 + Math.random() * 100;
+        const tx = Math.cos(angle) * velocity;
+        const ty = Math.sin(angle) * velocity - 50; // немного вверх
+
+        sparkle.animate([
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+            { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+        ], {
+            duration: 800 + Math.random() * 500,
+            easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+        }).onfinish = () => sparkle.remove();
     }
 }
 
@@ -276,7 +364,6 @@ async function botSay(html, d=600) {
     el.innerHTML = html; 
     messagesEl.appendChild(el); 
     scrollBottom(); 
-    playSound('receive'); // Звук при получении
 }
 
 function userSay(t) { 
@@ -285,7 +372,7 @@ function userSay(t) {
     el.textContent = t; 
     messagesEl.appendChild(el); 
     scrollBottom(); 
-    playSound('send'); // Звук при отправке
+    playSound('send'); 
 }
 
 async function botSendFiles() {
@@ -304,9 +391,11 @@ async function botSendFiles() {
         await botSay("😕 Файлов пока нет. Админ ещё не загрузил их."); return; 
     }
 
-    await typing(500);
+    await typing(600);
     const wrap = document.createElement("div"); 
     wrap.className = "files-block";
+
+    let cardIndex = 0;
 
     const createCard = (f) => {
         const row = document.createElement("div"); 
@@ -320,8 +409,21 @@ async function botSendFiles() {
                 <button class="file-btn">Скачать</button>
             </div>`;
         
+        const card = row.querySelector(".file-card");
+        
+        // Задержка для каскадного появления
+        const delay = cardIndex * 300;
+        cardIndex++;
+
+        // Запускаем анимацию и искры с задержкой
+        setTimeout(() => {
+            card.classList.add("animate-in");
+            playSound('files_appear'); // Звук для каждой карточки
+            createSparkles(card);      // Искры вокруг карточки
+        }, delay);
+
         row.querySelector(".file-btn").onclick = async () => { 
-            playSound('click'); // Звук клика
+            playSound('click');
             try {
                 const btn = row.querySelector(".file-btn");
                 const originalText = btn.textContent;
@@ -376,7 +478,6 @@ async function botSendFiles() {
 async function handle(text) {
     const lower = text.toLowerCase().trim();
     
-    // Меняем текст тут
     if (lower.includes(TRIGGER)) { 
         await botSay(`Самое последнее обновление игры <b>BlackWhite</b>. Выбирай 👇`); 
         await botSendFiles(); 
@@ -394,7 +495,7 @@ async function send() {
     const text = inputEl.value.trim(); 
     if (!text) return; 
     
-    initAudio(); // Включаем звук при первом действии
+    initAudio(); 
     userSay(text); 
     inputEl.value = ""; 
     sendBtn.disabled = true; 
@@ -408,7 +509,6 @@ inputEl.addEventListener("keypress", e => { if (e.key === "Enter") { e.preventDe
 
 window.addEventListener("load", async () => {
     await sleep(500);
-    // Начальное приветствие
     await botSay(`Привет, это я 👋<br><br>Хочешь получить последнее обновление <b>BlackWhite</b>?<br>Пиши <b>${TRIGGER}</b> 🔥`, 1000);
 });
 </script>
