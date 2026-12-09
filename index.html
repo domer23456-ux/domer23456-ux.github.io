@@ -6,256 +6,51 @@
 <title>BlackWhite Bot</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    :root {
-        --bg: #0a0a0a; --card: #151515; --border: #2a2a2a;
-        --text: #ffffff; --muted: #888;
-        --bot-bg: rgba(30, 30, 30, 0.8); --user-bg: #ffffff;
-    }
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background: var(--bg); color: var(--text); height: 100vh;
-        display: flex; align-items: center; justify-content: center; padding: 16px;
-        background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #0a0a0a 100%);
-        overflow: hidden;
-    }
-    
-    /* Контейнер чата */
-    .chat {
-        width: 100%; max-width: 520px; height: 100%; max-height: 850px;
-        background: var(--card); border: 1px solid var(--border);
-        border-radius: 24px; display: flex; flex-direction: column;
-        overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
-        position: relative;
-    }
-    
-    /* Шапка с блюром */
-    .chat-header {
-        padding: 16px 20px; border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; gap: 14px;
-        background: rgba(16, 16, 16, 0.9); backdrop-filter: blur(10px);
-        cursor: pointer; user-select: none; z-index: 10;
-    }
-    .avatar {
-        width: 44px; height: 44px; border-radius: 50%;
-        background: linear-gradient(135deg, #fff, #aaa);
-        color: #000; display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 16px; box-shadow: 0 4px 12px rgba(255,255,255,0.2);
-    }
+    :root { --bg: #0a0a0a; --card: #151515; --border: #2a2a2a; --text: #ffffff; --muted: #888; --bot-bg: rgba(30, 30, 30, 0.8); --user-bg: #ffffff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #0a0a0a 100%); overflow: hidden; }
+    .chat { width: 100%; max-width: 520px; height: 100%; max-height: 850px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05); position: relative; }
+    .chat-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; background: rgba(16, 16, 16, 0.9); backdrop-filter: blur(10px); user-select: none; z-index: 10; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #fff, #aaa); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; box-shadow: 0 4px 12px rgba(255,255,255,0.2); }
     .chat-header .info { flex: 1; }
     .chat-header .name { font-weight: 700; font-size: 16px; letter-spacing: -0.3px; }
-    .chat-header .status {
-        font-size: 13px; color: var(--muted);
-        display: flex; align-items: center; gap: 6px; margin-top: 2px;
-    }
-    .status::before {
-        content: ''; width: 8px; height: 8px;
-        background: #44ff88; border-radius: 50%;
-        box-shadow: 0 0 10px #44ff88; animation: pulse 2s infinite;
-    }
+    .chat-header .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .status::before { content: ''; width: 8px; height: 8px; background: #44ff88; border-radius: 50%; box-shadow: 0 0 10px #44ff88; animation: pulse 2s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
-    /* Область сообщений */
-    .messages {
-        flex: 1; overflow-y: auto; padding: 20px;
-        display: flex; flex-direction: column; gap: 12px;
-        scroll-behavior: smooth;
-    }
+    .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
     .messages::-webkit-scrollbar { width: 4px; }
     .messages::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-
-    /* Анимация пузырей */
-    .msg {
-        max-width: 85%; padding: 14px 18px; border-radius: 20px;
-        font-size: 15px; line-height: 1.4; word-wrap: break-word;
-        animation: bubbleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        opacity: 0; transform: scale(0.9) translateY(10px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    @keyframes bubbleIn {
-        to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .msg.bot {
-        align-self: flex-start; background: var(--bot-bg);
-        border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 6px;
-        backdrop-filter: blur(5px);
-    }
-    .msg.user {
-        align-self: flex-end; background: var(--user-bg); color: #000;
-        border-bottom-right-radius: 6px; font-weight: 500;
-    }
-
-    /* Индикатор печати */
-    .typing {
-        align-self: flex-start; display: flex; gap: 6px;
-        padding: 16px 20px; background: var(--bot-bg);
-        border-radius: 20px; border-bottom-left-radius: 6px;
-        border: 1px solid rgba(255,255,255,0.05);
-        animation: bubbleIn 0.3s forwards; opacity: 0;
-    }
-    .typing span {
-        width: 8px; height: 8px; background: var(--muted);
-        border-radius: 50%; animation: bounce 1.4s infinite;
-    }
+    .msg { max-width: 85%; padding: 14px 18px; border-radius: 20px; font-size: 15px; line-height: 1.4; word-wrap: break-word; animation: bubbleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0.9) translateY(10px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    @keyframes bubbleIn { to { opacity: 1; transform: scale(1) translateY(0); } }
+    .msg.bot { align-self: flex-start; background: var(--bot-bg); border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 6px; backdrop-filter: blur(5px); }
+    .msg.user { align-self: flex-end; background: var(--user-bg); color: #000; border-bottom-right-radius: 6px; font-weight: 500; }
+    .typing { align-self: flex-start; display: flex; gap: 6px; padding: 16px 20px; background: var(--bot-bg); border-radius: 20px; border-bottom-left-radius: 6px; border: 1px solid rgba(255,255,255,0.05); animation: bubbleIn 0.3s forwards; opacity: 0; }
+    .typing span { width: 8px; height: 8px; background: var(--muted); border-radius: 50%; animation: bounce 1.4s infinite; }
     .typing span:nth-child(2) { animation-delay: 0.2s; }
     .typing span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce {
-        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-        30% { transform: translateY(-6px); opacity: 1; }
-    }
-
-    /* Карточки файлов */
-    .files-block {
-        align-self: flex-start; max-width: 90%; width: 100%;
-        display: flex; flex-direction: column; gap: 10px;
-        animation: bubbleIn 0.4s forwards; opacity: 0;
-    }
-    .file-card {
-        display: flex; align-items: center; gap: 14px;
-        padding: 14px 16px; background: var(--bot-bg);
-        border: 1px solid rgba(255,255,255,0.08); border-radius: 18px;
-        color: var(--text); text-decoration: none;
-        transition: all 0.2s ease; backdrop-filter: blur(10px);
-    }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
+    .files-block { align-self: flex-start; max-width: 90%; width: 100%; display: flex; flex-direction: column; gap: 10px; animation: bubbleIn 0.4s forwards; opacity: 0; }
+    .file-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--bot-bg); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; color: var(--text); text-decoration: none; transition: all 0.2s ease; backdrop-filter: blur(10px); }
     .file-card:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
-    .file-icon {
-        width: 44px; height: 44px; border-radius: 12px;
-        background: rgba(255,255,255,0.1); display: flex;
-        align-items: center; justify-content: center; font-size: 22px;
-    }
+    .file-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .file-info { flex: 1; min-width: 0; }
     .file-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .file-btn {
-        font-size: 12px; padding: 8px 16px; border-radius: 10px;
-        font-weight: 700; background: #fff; color: #000; cursor: pointer; border: none;
-        transition: transform 0.1s;
-    }
+    .file-btn { font-size: 12px; padding: 8px 16px; border-radius: 10px; font-weight: 700; background: #fff; color: #000; cursor: pointer; border: none; transition: transform 0.1s; }
     .file-btn:active { transform: scale(0.95); }
-
-    /* Поле ввода */
-    .input-area {
-        padding: 16px 20px; border-top: 1px solid var(--border);
-        display: flex; gap: 12px; background: rgba(16, 16, 16, 0.9);
-        backdrop-filter: blur(10px); z-index: 10;
-    }
-    .input-area input {
-        flex: 1; padding: 14px 20px; background: #0a0a0a;
-        border: 1px solid var(--border); border-radius: 24px;
-        color: var(--text); font-size: 15px; outline: none;
-        font-family: inherit; transition: border-color 0.3s;
-    }
+    .input-area { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 12px; background: rgba(16, 16, 16, 0.9); backdrop-filter: blur(10px); z-index: 10; }
+    .input-area input { flex: 1; padding: 14px 20px; background: #0a0a0a; border: 1px solid var(--border); border-radius: 24px; color: var(--text); font-size: 15px; outline: none; font-family: inherit; transition: border-color 0.3s; }
     .input-area input:focus { border-color: rgba(255,255,255,0.4); box-shadow: 0 0 0 3px rgba(255,255,255,0.05); }
-    .send-btn {
-        width: 50px; height: 50px; border-radius: 50%;
-        background: #fff; color: #000; border: none;
-        cursor: pointer; font-size: 20px; display: flex;
-        align-items: center; justify-content: center;
-        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
+    .send-btn { width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #000; border: none; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
     .send-btn:hover { transform: scale(1.05); background: #eee; }
     .send-btn:active { transform: scale(0.9); }
     .send-btn:disabled { opacity: 0.3; transform: scale(0.9); cursor: not-allowed; }
-
-    /* Админка */
-    .admin-overlay {
-        position: absolute; inset: 0; background: #0e0e0e; z-index: 50;
-        display: none; flex-direction: column; animation: fadeIn 0.3s forwards;
-    }
-    .admin-overlay.show { display: flex; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .admin-header {
-        padding: 16px 20px; border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; justify-content: space-between;
-        background: #101010;
-    }
-    .admin-header .title { font-weight: 700; font-size: 16px; }
-    .close-btn {
-        width: 36px; height: 36px; border-radius: 50%;
-        background: transparent; border: 1px solid var(--border);
-        color: var(--text); cursor: pointer; font-size: 16px;
-        transition: all 0.2s;
-    }
-    .close-btn:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
-    .admin-body { flex: 1; overflow-y: auto; padding: 20px; }
-    .admin-body::-webkit-scrollbar { width: 4px; }
-    .admin-body::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-    
-    .admin-label {
-        display: block; font-size: 12px; color: var(--muted);
-        margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;
-    }
-    .admin-input {
-        width: 100%; padding: 14px; background: #0a0a0a;
-        border: 1px solid var(--border); border-radius: 12px;
-        color: var(--text); font-size: 15px; outline: none; margin-bottom: 16px;
-    }
-    .btn {
-        width: 100%; padding: 14px; background: #fff; color: #000;
-        border: none; border-radius: 12px; font-size: 14px;
-        font-weight: 700; cursor: pointer; text-transform: uppercase;
-        letter-spacing: 1px; margin-bottom: 12px; transition: all 0.2s;
-    }
-    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn.secondary:hover { border-color: #fff; }
-    
-    /* Выбор платформы (ПК / Телефон) */
-    .platform-selector {
-        display: flex; gap: 10px; margin-bottom: 20px;
-    }
-    .platform-btn {
-        flex: 1; padding: 14px; background: #0a0a0a; border: 1px solid var(--border);
-        border-radius: 12px; color: var(--muted); cursor: pointer;
-        font-weight: 600; font-size: 14px; transition: all 0.2s;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .platform-btn.active { background: rgba(255,255,255,0.1); border-color: #fff; color: #fff; }
-
-    .msg-box {
-        padding: 12px 16px; border-radius: 10px; font-size: 14px;
-        margin-bottom: 16px; display: none; animation: bubbleIn 0.3s forwards;
-    }
-    .msg-box.show { display: block; }
-    .msg-box.error { background: rgba(255,68,68,0.15); color: #ff4444; border: 1px solid rgba(255,68,68,0.3); }
-    .msg-box.success { background: rgba(68,255,136,0.15); color: #44ff88; border: 1px solid rgba(68,255,136,0.3); }
-
-    .drop-zone {
-        border: 2px dashed var(--border); border-radius: 16px;
-        padding: 30px 20px; text-align: center; cursor: pointer;
-        transition: all 0.2s; margin-bottom: 16px;
-        background: #0a0a0a;
-    }
-    .drop-zone:hover { border-color: #fff; background: rgba(255,255,255,0.03); }
-    .drop-zone .dz-icon { font-size: 32px; margin-bottom: 10px; }
-    .drop-zone .dz-text { font-size: 14px; color: var(--muted); }
-    .drop-zone .dz-text b { color: #fff; }
-
-    .admin-files { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
-    .admin-file {
-        display: flex; align-items: center; gap: 14px; padding: 12px 16px;
-        background: #0a0a0a; border: 1px solid var(--border); border-radius: 12px;
-        animation: bubbleIn 0.3s forwards;
-    }
-    .admin-file .file-icon { width: 40px; height: 40px; font-size: 20px; }
-    .del-btn {
-        width: 36px; height: 36px; border-radius: 10px; background: transparent;
-        border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-        transition: all 0.2s; font-size: 16px;
-    }
-    .del-btn:hover { border-color: #ff4444; color: #ff4444; background: rgba(255,68,68,0.1); }
-    
-    .divider { height: 1px; background: var(--border); margin: 20px 0; }
-
-    @media (max-width: 480px) {
-        body { padding: 0; background: var(--bg); }
-        .chat { border-radius: 0; max-height: 100vh; height: 100vh; border: none; box-shadow: none; }
-    }
+    @media (max-width: 480px) { body { padding: 0; background: var(--bg); } .chat { border-radius: 0; max-height: 100vh; height: 100vh; border: none; box-shadow: none; } }
 </style>
 </head>
 <body>
 
 <div class="chat">
-    <div class="chat-header" id="chatHeader" title="Двойной клик для админки">
+    <div class="chat-header">
         <div class="avatar">BW</div>
         <div class="info">
             <div class="name">BlackWhite Bot</div>
@@ -269,67 +64,11 @@
         <input type="text" id="input" placeholder="Напиши сообщение..." autocomplete="off">
         <button class="send-btn" id="sendBtn">➤</button>
     </div>
-
-    <!-- Админка: Логин -->
-    <div class="admin-overlay" id="adminLogin">
-        <div class="admin-header">
-            <div class="title">🔐 Вход в админку</div>
-            <button class="close-btn" onclick="document.getElementById('adminLogin').classList.remove('show')">✕</button>
-        </div>
-        <div class="admin-body">
-            <label class="admin-label">Пароль</label>
-            <input type="password" class="admin-input" id="adminPwd" placeholder="••••">
-            <button class="btn" id="loginBtn">Войти</button>
-            <div class="msg-box" id="loginMsg"></div>
-        </div>
-    </div>
-
-    <!-- Админка: Панель -->
-    <div class="admin-overlay" id="adminPanel">
-        <div class="admin-header">
-            <div class="title">⚙️ Админ-панель</div>
-            <button class="close-btn" onclick="document.getElementById('adminPanel').classList.remove('show')">✕</button>
-        </div>
-        <div class="admin-body">
-            
-            <label class="admin-label">Выберите платформу для загрузки</label>
-            <div class="platform-selector">
-                <button class="platform-btn active" data-platform="pc" onclick="switchPlatform('pc')">💻 Для ПК</button>
-                <button class="platform-btn" data-platform="mobile" onclick="switchPlatform('mobile')">📱 Для Телефона</button>
-            </div>
-
-            <div class="drop-zone" id="dropZone">
-                <div class="dz-icon">📤</div>
-                <div class="dz-text">Перетащи файлы сюда<br>или <b>нажми для выбора</b></div>
-                <input type="file" id="fileInput" accept=".html,.htm" multiple style="display:none">
-            </div>
-            <div id="fileProgress" style="font-size:13px; color:var(--muted); margin-bottom:14px; text-align:center;"></div>
-            <div class="msg-box" id="adminMsg"></div>
-
-            <div class="divider"></div>
-
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <label class="admin-label" style="margin-bottom:0;">Файлы: <span id="currentPlatformName" style="color:#fff;">ПК</span></label>
-                <span style="font-size:12px; color:var(--muted);" id="fileCount">0</span>
-            </div>
-            
-            <div class="admin-files" id="adminFileList"></div>
-
-            <div class="divider"></div>
-            <button class="btn secondary" onclick="document.getElementById('adminPanel').classList.remove('show')">Закрыть</button>
-        </div>
-    </div>
 </div>
 
 <script>
-const ADMIN_PASSWORD = "2410";
 const TRIGGER = "обнова";
 const VERSION = "2.0.0";
-const DB_NAME = "bw_html_db";
-const STORE = "files";
-
-let db = null;
-let currentAdminPlatform = "pc"; // По умолчанию ПК
 
 const messagesEl = document.getElementById("messages");
 const inputEl = document.getElementById("input");
@@ -337,258 +76,79 @@ const sendBtn = document.getElementById("sendBtn");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const scrollBottom = () => messagesEl.scrollTop = messagesEl.scrollHeight;
 
-function fmt(b) { return b<1024 ? b+" Б" : b<1048576 ? (b/1024).toFixed(1)+" КБ" : (b/1048576).toFixed(1)+" МБ"; }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-// ==================== БАЗА ДАННЫХ ====================
-function openDB() {
-    return new Promise((res, rej) => {
-        const r = indexedDB.open(DB_NAME, 1);
-        r.onupgradeneeded = e => { 
-            if(!e.target.result.objectStoreNames.contains(STORE)) 
-                e.target.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true }); 
-        };
-        r.onsuccess = e => { db = e.target.result; res(); };
-        r.onerror = () => rej(r.error);
-    });
-}
-function dbAdd(o) { return new Promise((res, rej) => { const tx = db.transaction(STORE, "readwrite"); const r = tx.objectStore(STORE).add(o); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function dbAll() { return new Promise((res, rej) => { const tx = db.transaction(STORE, "readonly"); const r = tx.objectStore(STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
-function dbDelete(id) { return new Promise((res, rej) => { const tx = db.transaction(STORE, "readwrite"); const r = tx.objectStore(STORE).delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); }
-
-// ==================== ЧАТ ====================
 async function typing(ms=800) { 
-    const t = document.createElement("div"); 
-    t.className = "typing"; 
-    t.innerHTML = "<span></span><span></span><span></span>"; 
-    messagesEl.appendChild(t); 
-    scrollBottom(); 
-    await sleep(ms); 
-    t.remove(); 
+    const t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<span></span><span></span><span></span>"; messagesEl.appendChild(t); scrollBottom(); await sleep(ms); t.remove(); 
 }
-
 async function botSay(html, d=600) { 
-    await typing(d); 
-    const el = document.createElement("div"); 
-    el.className = "msg bot"; 
-    el.innerHTML = html; 
-    messagesEl.appendChild(el); 
-    scrollBottom(); 
+    await typing(d); const el = document.createElement("div"); el.className = "msg bot"; el.innerHTML = html; messagesEl.appendChild(el); scrollBottom(); 
 }
-
 function userSay(t) { 
-    const el = document.createElement("div"); 
-    el.className = "msg user"; 
-    el.textContent = t; 
-    messagesEl.appendChild(el); 
-    scrollBottom(); 
+    const el = document.createElement("div"); el.className = "msg user"; el.textContent = t; messagesEl.appendChild(el); scrollBottom(); 
 }
 
 async function botSendFiles() {
     let allFiles = [];
     try {
-        // Пытаемся скачать список файлов с GitHub (files.json)
         const res = await fetch('files.json?t=' + Date.now());
         allFiles = await res.json();
     } catch (e) {
-        // Если не получилось, берем из памяти браузера
-        allFiles = await dbAll();
+        await botSay("😕 Не удалось загрузить список файлов."); return;
     }
     
-    // Разделяем по платформам
     const pcFiles = allFiles.filter(f => f.platform === 'pc' || !f.platform);
     const mobileFiles = allFiles.filter(f => f.platform === 'mobile');
 
     if (!pcFiles.length && !mobileFiles.length) { 
-        await botSay("😕 Файлов пока нет. Админ ещё не загрузил их."); 
-        return; 
+        await botSay("😕 Файлов пока нет. Админ ещё не загрузил их."); return; 
     }
 
     await typing(500);
-    
-    const wrap = document.createElement("div"); 
-    wrap.className = "files-block";
+    const wrap = document.createElement("div"); wrap.className = "files-block";
 
-    // Функция для рендера карточки
     const createCard = (f) => {
         const row = document.createElement("div"); 
-        row.className = "file";
         row.innerHTML = `
             <div class="file-card">
                 <div class="file-icon">${f.platform === 'mobile' ? '📱' : '💻'}</div>
                 <div class="file-info">
                     <div class="file-name">${esc(f.name)}</div>
-                    <div class="file-meta">${f.size ? fmt(f.size) : 'Ссылка'}</div>
+                    <div class="file-meta">Ссылка</div>
                 </div>
                 <button class="file-btn">Скачать</button>
             </div>`;
-        
-        row.querySelector(".file-btn").onclick = () => { 
-            if (f.url) {
-                // Если это ссылка с Google Диска
-                window.open(f.url, "_blank");
-            } else if (f.blob) {
-                // Если это файл из памяти браузера
-                const url = URL.createObjectURL(f.blob); 
-                window.open(url, "_blank"); 
-                setTimeout(() => URL.revokeObjectURL(url), 60000); 
-            }
-        };
+        row.querySelector(".file-btn").onclick = () => { window.open(f.url, "_blank"); };
         wrap.appendChild(row);
     };
 
-    // Выводим файлы для ПК
     if (pcFiles.length) {
-        const pcTitle = document.createElement("div");
-        pcTitle.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; letter-spacing:1px;";
-        pcTitle.innerHTML = "💻 Для компьютера";
-        wrap.appendChild(pcTitle);
+        const t1 = document.createElement("div"); t1.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; letter-spacing:1px;"; t1.innerHTML = "💻 Для компьютера"; wrap.appendChild(t1);
         pcFiles.forEach(createCard);
     }
-
-    // Выводим файлы для мобилок
     if (mobileFiles.length) {
-        const mobTitle = document.createElement("div");
-        mobTitle.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; letter-spacing:1px;";
-        mobTitle.innerHTML = "📱 Для телефона";
-        wrap.appendChild(mobTitle);
+        const t2 = document.createElement("div"); t2.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; letter-spacing:1px;"; t2.innerHTML = "📱 Для телефона"; wrap.appendChild(t2);
         mobileFiles.forEach(createCard);
     }
 
-    messagesEl.appendChild(wrap); 
-    scrollBottom();
+    messagesEl.appendChild(wrap); scrollBottom();
 }
 
 async function handle(text) {
     const lower = text.toLowerCase().trim();
-    if (lower.includes(TRIGGER)) { 
-        await botSay(`🔥 Свежая версия <b>BlackWhite v${VERSION}</b>! Выбирай файл 👇`); 
-        await botSendFiles(); 
-        return; 
-    }
-    if (["привет","хай","ку","hello","hi"].some(w => lower.includes(w))) { 
-        await botSay(`Привет 👋 Напиши <b>${TRIGGER}</b> для получения файлов.`); 
-        return; 
-    }
+    if (lower.includes(TRIGGER)) { await botSay(`🔥 Свежая версия <b>BlackWhite v${VERSION}</b>! Выбирай файл 👇`); await botSendFiles(); return; }
+    if (["привет","хай","ку","hello","hi"].some(w => lower.includes(w))) { await botSay(`Привет 👋 Напиши <b>${TRIGGER}</b> для получения файлов.`); return; }
     await botSay(`🤔 Напиши <b>${TRIGGER}</b> — получишь файлы.`, 600);
 }
 
 async function send() { 
-    const text = inputEl.value.trim(); 
-    if (!text) return; 
-    userSay(text); 
-    inputEl.value = ""; 
-    sendBtn.disabled = true; 
-    await handle(text); 
-    sendBtn.disabled = false; 
-    inputEl.focus(); 
+    const text = inputEl.value.trim(); if (!text) return; userSay(text); inputEl.value = ""; sendBtn.disabled = true; await handle(text); sendBtn.disabled = false; inputEl.focus(); 
 }
 
 sendBtn.onclick = send;
 inputEl.addEventListener("keypress", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
 
-// ==================== АДМИНКА ====================
-let clicks = 0, timer = null;
-document.getElementById("chatHeader").onclick = () => { 
-    clicks++; 
-    clearTimeout(timer); 
-    timer = setTimeout(() => clicks = 0, 400); 
-    if (clicks >= 2) { 
-        clicks = 0; 
-        document.getElementById("adminLogin").classList.add("show"); 
-    } 
-};
-
-document.getElementById("loginBtn").onclick = () => {
-    if (document.getElementById("adminPwd").value === ADMIN_PASSWORD) {
-        document.getElementById("adminLogin").classList.remove("show");
-        document.getElementById("adminPanel").classList.add("show");
-        document.getElementById("adminPwd").value = "";
-        renderFiles();
-    } else {
-        const m = document.getElementById("loginMsg"); 
-        m.className = "msg-box show error"; 
-        m.textContent = "Неверный пароль";
-    }
-};
-
-// Переключатель платформ
-function switchPlatform(platform) {
-    currentAdminPlatform = platform;
-    document.querySelectorAll(".platform-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.platform === platform);
-    });
-    document.getElementById("currentPlatformName").textContent = platform === "pc" ? "ПК" : "Телефон";
-    renderFiles();
-}
-
-const dropZone = document.getElementById("dropZone");
-const fileInput = document.getElementById("fileInput");
-
-dropZone.onclick = () => fileInput.click();
-fileInput.onchange = e => { uploadFiles(e.target.files); fileInput.value = ""; };
-
-async function uploadFiles(list) {
-    if (!list.length) return;
-    const prog = document.getElementById("fileProgress");
-    prog.textContent = "Загрузка...";
-    let ok = 0;
-    for (const f of list) {
-        if (!/\.html?$/i.test(f.name)) { 
-            prog.textContent = "Только .html файлы!"; 
-            return; 
-        }
-        await dbAdd({ 
-            name: f.name, 
-            size: f.size, 
-            blob: f,
-            platform: currentAdminPlatform // Сохраняем выбранную платформу
-        });
-        ok++;
-    }
-    prog.textContent = "";
-    const m = document.getElementById("adminMsg"); 
-    m.className = "msg-box show success"; 
-    m.textContent = `✅ Загружено в ${currentAdminPlatform === 'pc' ? 'ПК' : 'Телефон'}: ${ok}`;
-    setTimeout(() => m.className = "msg-box", 3000);
-    renderFiles();
-}
-
-async function renderFiles() {
-    // Для админки показываем файлы из памяти (локальные загрузки)
-    const allFiles = await dbAll();
-    // Показываем только файлы текущей выбранной платформы
-    const filteredFiles = allFiles.filter(f => f.platform === currentAdminPlatform || (!f.platform && currentAdminPlatform === 'pc'));
-    
-    const list = document.getElementById("adminFileList");
-    document.getElementById("fileCount").textContent = filteredFiles.length;
-    
-    if (!filteredFiles.length) { 
-        list.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); font-size:14px;">Файлов для этой платформы нет (в памяти)</div>`; 
-        return; 
-    }
-    
-    list.innerHTML = "";
-    filteredFiles.forEach(f => {
-        const row = document.createElement("div"); 
-        row.className = "admin-file";
-        row.innerHTML = `
-            <div class="file-icon">${f.platform === 'mobile' ? '📱' : '💻'}</div>
-            <div class="file-info" style="flex:1;">
-                <div class="file-name" style="font-weight:600; font-size:14px;">${esc(f.name)}</div>
-                <div class="file-meta" style="font-size:12px; color:#888;">${fmt(f.size)}</div>
-            </div>
-            <button class="del-btn">✕</button>`;
-        row.querySelector(".del-btn").onclick = async () => { 
-            await dbDelete(f.id); 
-            renderFiles(); 
-        };
-        list.appendChild(row);
-    });
-}
-
 window.addEventListener("load", async () => {
-    await openDB();
     await sleep(500);
     await botSay(`Привет, это я 👋<br><br>Хочешь свежую версию <b>BlackWhite</b>?<br>Пиши <b>${TRIGGER}</b> 🔥`, 1000);
 });
