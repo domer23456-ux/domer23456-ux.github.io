@@ -385,7 +385,15 @@ function userSay(t) {
 }
 
 async function botSendFiles() {
-    const allFiles = await dbAll();
+    let allFiles = [];
+    try {
+        // Пытаемся скачать список файлов с GitHub (files.json)
+        const res = await fetch('files.json?t=' + Date.now());
+        allFiles = await res.json();
+    } catch (e) {
+        // Если не получилось, берем из памяти браузера
+        allFiles = await dbAll();
+    }
     
     // Разделяем по платформам
     const pcFiles = allFiles.filter(f => f.platform === 'pc' || !f.platform);
@@ -410,14 +418,21 @@ async function botSendFiles() {
                 <div class="file-icon">${f.platform === 'mobile' ? '📱' : '💻'}</div>
                 <div class="file-info">
                     <div class="file-name">${esc(f.name)}</div>
-                    <div class="file-meta">${fmt(f.size)}</div>
+                    <div class="file-meta">${f.size ? fmt(f.size) : 'Ссылка'}</div>
                 </div>
-                <button class="file-btn">Открыть</button>
+                <button class="file-btn">Скачать</button>
             </div>`;
+        
         row.querySelector(".file-btn").onclick = () => { 
-            const url = URL.createObjectURL(f.blob); 
-            window.open(url, "_blank"); 
-            setTimeout(() => URL.revokeObjectURL(url), 60000); 
+            if (f.url) {
+                // Если это ссылка с Google Диска
+                window.open(f.url, "_blank");
+            } else if (f.blob) {
+                // Если это файл из памяти браузера
+                const url = URL.createObjectURL(f.blob); 
+                window.open(url, "_blank"); 
+                setTimeout(() => URL.revokeObjectURL(url), 60000); 
+            }
         };
         wrap.appendChild(row);
     };
@@ -540,6 +555,7 @@ async function uploadFiles(list) {
 }
 
 async function renderFiles() {
+    // Для админки показываем файлы из памяти (локальные загрузки)
     const allFiles = await dbAll();
     // Показываем только файлы текущей выбранной платформы
     const filteredFiles = allFiles.filter(f => f.platform === currentAdminPlatform || (!f.platform && currentAdminPlatform === 'pc'));
@@ -548,7 +564,7 @@ async function renderFiles() {
     document.getElementById("fileCount").textContent = filteredFiles.length;
     
     if (!filteredFiles.length) { 
-        list.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); font-size:14px;">Файлов для этой платформы нет</div>`; 
+        list.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); font-size:14px;">Файлов для этой платформы нет (в памяти)</div>`; 
         return; 
     }
     
