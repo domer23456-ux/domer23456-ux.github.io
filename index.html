@@ -118,7 +118,12 @@ async function botSendFiles() {
                 </div>
                 <button class="file-btn">Скачать</button>
             </div>`;
-        row.querySelector(".file-btn").onclick = () => { window.open(f.url, "_blank"); };
+        
+        // МАГИЯ ЗДЕСЬ: добавляем ?download=1, чтобы файл скачивался сразу
+        row.querySelector(".file-btn").onclick = () => { 
+            window.open(f.url + "?download=1", "_blank"); 
+        };
+        
         wrap.appendChild(row);
     };
 
