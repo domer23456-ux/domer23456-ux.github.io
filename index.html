@@ -37,6 +37,7 @@
     .file-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .file-btn { font-size: 12px; padding: 8px 16px; border-radius: 10px; font-weight: 700; background: #fff; color: #000; cursor: pointer; border: none; transition: transform 0.1s; }
     .file-btn:active { transform: scale(0.95); }
+    .file-btn:disabled { opacity: 0.7; cursor: wait; }
     .input-area { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 12px; background: rgba(16, 16, 16, 0.9); backdrop-filter: blur(10px); z-index: 10; }
     .input-area input { flex: 1; padding: 14px 20px; background: #0a0a0a; border: 1px solid var(--border); border-radius: 24px; color: var(--text); font-size: 15px; outline: none; font-family: inherit; transition: border-color 0.3s; }
     .input-area input:focus { border-color: rgba(255,255,255,0.4); box-shadow: 0 0 0 3px rgba(255,255,255,0.05); }
@@ -119,9 +120,36 @@ async function botSendFiles() {
                 <button class="file-btn">Скачать</button>
             </div>`;
         
-        // МАГИЯ ЗДЕСЬ: добавляем ?download=1, чтобы файл скачивался сразу
-        row.querySelector(".file-btn").onclick = () => { 
-            window.open(f.url + "?download=1", "_blank"); 
+        // ЖЕЛЕЗОБЕТОННОЕ СКАЧИВАНИЕ
+        row.querySelector(".file-btn").onclick = async () => { 
+            try {
+                const btn = row.querySelector(".file-btn");
+                const originalText = btn.textContent;
+                btn.textContent = "Загрузка...";
+                btn.disabled = true;
+
+                // Скачиваем файл в память
+                const response = await fetch(f.url);
+                if (!response.ok) throw new Error("Ошибка сети");
+                const blob = await response.blob();
+
+                // Создаем временную ссылку и скачиваем
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.style.display = "none";
+                a.href = url;
+                a.download = f.name || "file.html"; 
+                
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                btn.textContent = originalText;
+                btn.disabled = false;
+            } catch (e) {
+                alert("Ошибка скачивания: " + e.message);
+            }
         };
         
         wrap.appendChild(row);
