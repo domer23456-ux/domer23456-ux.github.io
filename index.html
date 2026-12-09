@@ -120,7 +120,7 @@ async function botSendFiles() {
                 <button class="file-btn">Скачать</button>
             </div>`;
         
-        // ЖЕЛЕЗОБЕТОННОЕ СКАЧИВАНИЕ
+        // СКАЧИВАНИЕ HTML
         row.querySelector(".file-btn").onclick = async () => { 
             try {
                 const btn = row.querySelector(".file-btn");
@@ -128,17 +128,23 @@ async function botSendFiles() {
                 btn.textContent = "Загрузка...";
                 btn.disabled = true;
 
-                // Скачиваем файл в память
+                // Скачиваем текст файла
                 const response = await fetch(f.url);
                 if (!response.ok) throw new Error("Ошибка сети");
-                const blob = await response.blob();
+                const text = await response.text();
 
-                // Создаем временную ссылку и скачиваем
+                // Насильно делаем из него HTML-файл
+                const blob = new Blob([text], { type: 'text/html' });
                 const url = window.URL.createObjectURL(blob);
+                
                 const a = document.createElement("a");
                 a.style.display = "none";
                 a.href = url;
-                a.download = f.name || "file.html"; 
+                
+                // Убеждаемся, что в конце имени есть .html
+                let fileName = f.name || f.url.split('/').pop();
+                if (!fileName.endsWith('.html')) fileName += '.html';
+                a.download = fileName; 
                 
                 document.body.appendChild(a);
                 a.click();
@@ -149,6 +155,8 @@ async function botSendFiles() {
                 btn.disabled = false;
             } catch (e) {
                 alert("Ошибка скачивания: " + e.message);
+                btn.textContent = "Скачать";
+                btn.disabled = false;
             }
         };
         
