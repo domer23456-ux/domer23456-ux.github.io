@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Magic</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box}
+body{margin:0;background:#071522;color:white;font-family:Manrope,sans-serif;overflow:hidden}
+button{font:inherit}
+.scene{
+ position:relative;width:100%;height:100svh;min-height:600px;
+ overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 40%,#23475b 0%,transparent 55%),linear-gradient(180deg,#061321 0%,#102b40 58%,#d1dce0 100%);
+}
+.sky-glow{
+ position:absolute;width:130%;height:55%;top:-15%;left:-15%;
+ background:linear-gradient(110deg,transparent 15%,#1d9e8a22 32%,#6a9cbd44 48%,#55c4a333 63%,transparent 85%);
+ filter:blur(55px);transform:rotate(-9deg);
+ animation:glowMove 9s ease-in-out infinite alternate;z-index:-1;
+}
+@keyframes glowMove{to{transform:translateX(8%) rotate(5deg) scale(1.1)}}
+.moon{
+ position:absolute;top:10%;right:13%;width:76px;aspect-ratio:1;
+ border-radius:50%;background:#fff1cf;
+ box-shadow:0 0 25px #fff1cf88,0 0 85px #fff1cf55;
+}
+.moon:after{
+ content:"";position:absolute;width:68px;height:68px;border-radius:50%;
+ background:#10283a;left:20px;top:-9px;
+}
+.stars{
+ position:absolute;inset:0;
+ background-image:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fff 80%,transparent),
+ radial-gradient(2px 2px at 30% 31%,#fff 80%,transparent),
+ radial-gradient(1px 1px at 45% 12%,#fff 80%,transparent),
+ radial-gradient(2px 2px at 70% 20%,#fff 80%,transparent),
+ radial-gradient(1px 1px at 85% 43%,#fff 80%,transparent),
+ radial-gradient(1.5px 1.5px at 60% 48%,#fff 80%,transparent),
+ radial-gradient(1px 1px at 22% 55%,#fff 80%,transparent);
+ background-size:320px 260px;animation:twinkle 3s ease-in-out infinite alternate;
+}
+@keyframes twinkle{to{opacity:.45}}
+.snow{
+ position:absolute;inset:-100px 0 0;pointer-events:none;z-index:20;
+ background-image:
+ radial-gradient(2px 2px at 20px 30px,#ffffffb8 98%,transparent),
+ radial-gradient(2px 2px at 100px 150px,#ffffff99 98%,transparent),
+ radial-gradient(3px 3px at 180px 80px,#ffffffbb 98%,transparent),
+ radial-gradient(1px 1px at 250px 220px,#ffffffaa 98%,transparent);
+ background-size:290px 280px;animation:snowfall 7s linear infinite;
+}
+@keyframes snowfall{to{background-position:0 380px}}
+.horizon{
+ position:absolute;bottom:0;width:100%;height:32%;
+ background:linear-gradient(180deg,#e1e9e9,#9eafb7 55%,#718c9c);
+ clip-path:polygon(0 42%,10% 35%,18% 44%,28% 30%,38% 40%,50% 28%,60% 42%,70% 31%,82% 43%,92% 30%,100% 38%,100% 100%,0 100%);
+ z-index:-1;
+}
+.city{
+ position:absolute;bottom:18%;width:100%;height:26%;background:#102537;
+ clip-path:polygon(0 48%,5% 48%,5% 25%,11% 25%,11% 45%,16% 45%,16% 10%,23% 10%,23% 45%,30% 45%,30% 28%,35% 28%,35% 49%,43% 49%,43% 5%,50% 5%,50% 42%,57% 42%,57% 20%,64% 20%,64% 48%,72% 48%,72% 12%,79% 12%,79% 42%,86% 42%,86% 22%,92% 22%,92% 48%,100% 48%,100% 100%,0 100%);
+}
+.city:after{
+ content:"";position:absolute;inset:0;opacity:.8;
+ background:repeating-linear-gradient(90deg,transparent 0 4%,#eacb8b 4.1% 4.3%,transparent 4.5% 8%);
+ mask-image:linear-gradient(transparent,#000);
+}
+.tree-line{
+ position:absolute;bottom:13%;width:100%;height:18%;background:#0a1c2a;
+ clip-path:polygon(0 100%,0 50%,3% 15%,6% 52%,9% 0,13% 60%,17% 12%,21% 70%,25% 20%,29% 62%,34% 10%,38% 72%,43% 20%,47% 60%,52% 5%,56% 65%,61% 15%,65% 70%,70% 10%,75% 65%,80% 8%,84% 70%,89% 12%,94% 60%,98% 20%,100% 70%,100% 100%);
+}
+.header{position:absolute;top:6%;left:0;width:100%;text-align:center;z-index:2;pointer-events:none}
+.eyebrow{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:#e7d0a3;margin-bottom:13px}
+.heading{
+ font-family:'Cormorant Garamond',serif;font-size:clamp(35px,6vw,65px);
+ line-height:1;font-weight:500;letter-spacing:2px;color:#fff1d2;
+ text-shadow:0 4px 35px #f4d49b44;
+}
+.heading span{color:#e8c98d}
+.subheading{margin-top:14px;font-size:12px;letter-spacing:3px;color:#d5e0e5}
+.start{
+ position:absolute;z-index:30;left:50%;top:58%;transform:translate(-50%,-50%);
+ padding:17px 34px;border:1px solid #e8c98d;border-radius:3px;
+ background:linear-gradient(135deg,#f6e2b9,#bd9255);color:#2b2014;
+ font-size:11px;font-weight:700;letter-spacing:3px;
+ box-shadow:0 10px 40px #0005,inset 0 1px #fff9;cursor:pointer;transition:.2s;
+}
+.start:hover{filter:brightness(1.13);box-shadow:0 12px 50px #e8c98d44}
+.sound{
+ position:absolute;right:22px;top:22px;z-index:50;padding:10px 15px;
+ border:1px solid #ffffff44;border-radius:30px;color:#fff1d2;
+ background:#091b2bbd;font-size:11px;cursor:pointer;
+}
+.hint{
+ position:absolute;z-index:30;bottom:7%;left:0;width:100%;text-align:center;
+ color:#fff0d2;font-family:'Cormorant Garamond',serif;font-size:23px;
+ letter-spacing:1px;text-shadow:0 2px 12px #0009;transition:opacity .2s;
+}
+.santa{
+ position:absolute;width:min(440px,75vw);height:auto;top:25%;left:0;
+ opacity:0;z-index:8;pointer-events:none;
+}
+.santa.fly{opacity:1;animation:santaFlight 2.8s cubic-bezier(.25,.65,.3,1) forwards}
+@keyframes santaFlight{
+ 0%{transform:translateX(-110%) translateY(90px) rotate(-5deg)}
+ 30%{transform:translateX(25vw) translateY(-20px) rotate(2deg)}
+ 70%{transform:translateX(65vw) translateY(10px) rotate(-2deg)}
+ 100%{transform:translateX(150vw) translateY(-70px) rotate(3deg)}
+}
+.gift{
+ position:absolute;width:55px;height:50px;z-index:7;border-radius:5px;
+ opacity:0;box-shadow:0 10px 22px #0005,inset 0 0 8px #fff3;
+}
+.gift:before{content:"";position:absolute;left:22px;top:0;width:10px;height:100%;background:#edcf8e}
+.gift:after{content:"";position:absolute;top:18px;left:0;width:100%;height:9px;background:#edcf8e}
+.gift i{
+ position:absolute;left:16px;top:-12px;width:12px;height:13px;
+ border:3px solid #edcf8e;border-radius:100% 100% 0 100%;transform:rotate(25deg);
+}
+.gift.red{background:linear-gradient(135deg,#d94c53,#8d1d2d)}
+.gift.green{background:linear-gradient(135deg,#2c8a77,#145045)}
+.gift.blue{background:linear-gradient(135deg,#647fc2,#263e77)}
+.gift.one{left:28%;top:18%}.gift.two{left:65%;top:22%}.gift.three{left:48%;top:10%}
+.gift.drop{animation:giftFall .9s cubic-bezier(.16,.8,.25,1.3) forwards}
+@keyframes giftFall{
+ 0%{opacity:0;transform:translateY(-70vh) rotate(-120deg) scale(.5)}
+ 72%{opacity:1;transform:translateY(25vh) rotate(22deg) scale(1.1)}
+ 86%{transform:translateY(20vh) rotate(-10deg) scale(.96)}
+ 100%{opacity:1;transform:translateY(23vh) rotate(0) scale(1)}
+}
+.folder-wrap{
+ position:absolute;z-index:12;width:min(390px,82vw);height:270px;
+ left:50%;top:52%;opacity:0;transform:translate(-50%,100vh) rotate(12deg) scale(.5);
+ perspective:1100px;
+}
+.folder-wrap.show{animation:folderEntrance .85s cubic-bezier(.16,.9,.25,1.3) forwards}
+@keyframes folderEntrance{
+ 0%{opacity:0;transform:translate(-50%,100vh) rotate(18deg) scale(.5)}
+ 68%{opacity:1;transform:translate(-50%,-56%) rotate(-5deg) scale(1.08)}
+ 84%{transform:translate(-50%,-47%) rotate(2deg) scale(.98)}
+ 100%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}
+}
+.folder{position:absolute;inset:0;cursor:pointer;transform-style:preserve-3d;filter:drop-shadow(0 28px 25px #0008)}
+.folder-body{
+ position:absolute;bottom:0;left:0;width:100%;height:205px;
+ border:2px solid #d6a36b;border-radius:13px 13px 18px 18px;
+ background:repeating-linear-gradient(105deg,#ffffff06 0 2px,transparent 2px 7px),linear-gradient(125deg,#a66c43 0%,#704328 42%,#4b2a1c 100%);
+ box-shadow:inset 0 0 24px #29130988,inset 0 2px 4px #ffe0ad77;
+}
+.folder-body:before{content:"";position:absolute;inset:9px;border:1px solid #e9c18b99;border-radius:8px}
+.folder-body:after{content:"";position:absolute;left:20px;right:20px;bottom:18px;height:1px;background:#f0c99555}
+.folder-lid{
+ position:absolute;top:0;left:0;width:100%;height:105px;
+ border:2px solid #e0b47d;border-radius:13px 13px 5px 5px;
+ transform-origin:top center;transform:rotateX(0);
+ transition:transform .65s cubic-bezier(.2,.8,.25,1.1);
+ background:repeating-linear-gradient(105deg,#ffffff07 0 2px,transparent 2px 7px),linear-gradient(120deg,#bd8654,#875330 65%,#603a24);
+ box-shadow:inset 0 0 20px #32180b88,0 7px 12px #0004;z-index:4;
+}
+.folder-lid:before{content:"";position:absolute;inset:9px;border:1px solid #f4d1a077;border-radius:7px}
+.folder-lid:after{
+ content:"";position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+ width:55px;height:5px;border-radius:5px;background:#eac18a;box-shadow:0 1px 5px #32180b;
+}
+.folder-wrap.open .folder-lid{transform:rotateX(-155deg)}
+.folder-emblem{
+ position:absolute;top:130px;left:50%;transform:translateX(-50%);
+ width:90px;height:55px;border:1px solid #e9c78e;border-radius:50%;
+ display:grid;place-items:center;color:#f6d99e;font-size:26px;z-index:2;
+ text-shadow:0 2px 8px #241308;
+}
+.folder-title{
+ position:absolute;bottom:23px;width:100%;text-align:center;
+ color:#edc894;font-size:10px;letter-spacing:5px;z-index:2;
+}
+.folder-lock{
+ position:absolute;left:50%;top:88px;transform:translateX(-50%);
+ z-index:5;width:35px;height:40px;border:1px solid #ffe0a2;
+ border-radius:4px;background:linear-gradient(135deg,#f8dda3,#a87536);
+ box-shadow:0 3px 9px #28150688;
+}
+.folder-lock:after{content:"✦";display:block;text-align:center;line-height:38px;color:#63421e;font-size:20px}
+.folder-wrap.open .folder-lock{opacity:0}
+.letter{
+ position:absolute;z-index:15;left:50%;top:50%;width:min(340px,78vw);
+ min-height:370px;padding:38px 28px;text-align:center;color:#57432d;
+ background:radial-gradient(ellipse at center,#fff9e9,#e9d8b7);
+ border:1px solid #c4a77a;box-shadow:0 20px 65px #0009;
+ opacity:0;pointer-events:none;transform:translate(-50%,30%) scale(.25) rotate(-15deg);
+}
+.letter:before{content:"";position:absolute;inset:9px;border:1px solid #c4a77a88;pointer-events:none}
+.letter.show{pointer-events:auto;cursor:pointer;animation:letterRise .85s cubic-bezier(.15,.85,.25,1.2) forwards}
+@keyframes letterRise{
+ 0%{opacity:0;transform:translate(-50%,35%) scale(.25) rotate(-15deg)}
+ 65%{opacity:1;transform:translate(-50%,-58%) scale(1.08) rotate(5deg)}
+ 82%{transform:translate(-50%,-47%) scale(.97) rotate(-2deg)}
+ 100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+.letter.expanded{animation:letterExpand .65s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes letterExpand{
+ to{width:min(490px,88vw);min-height:440px;transform:translate(-50%,-50%) scale(1.05)}
+}
+.letter h2{
+ margin:5px 0 22px;color:#8d3431;
+ font-family:'Cormorant Garamond',serif;font-size:35px;font-weight:600;
+}
+.letter .ornament{color:#b38a50;font-size:22px;letter-spacing:8px;margin-bottom:14px}
+.letter p{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.45;margin:12px 0}
+.letter .sign{margin-top:25px;color:#9b5140;font-style:italic;font-size:22px}
+.letter .seal{
+ position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
+ width:48px;height:48px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#e9b879,#8e392d);
+ border:2px solid #e5c28d;color:#ffe8bd;display:grid;place-items:center;
+ box-shadow:0 4px 12px #0004;
+}
+.flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none;z-index:40}
+.flash.active{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.65}100%{opacity:0}}
+.shake{animation:shake .3s ease}
+@keyframes shake{
+ 0%,100%{transform:translateX(0)}
+ 20%{transform:translateX(-8px)}
+ 40%{transform:translateX(7px)}
+ 60%{transform:translateX(-4px)}
+ 80%{transform:translateX(3px)}
+}
+.hidden{display:none!important}
+@media(max-width:600px){
+ .header{top:9%}
+ .subheading{font-size:10px;letter-spacing:2px}
+ .moon{width:55px;right:9%}
+ .moon:after{width:50px;height:50px}
+ .santa{top:29%}
+ .folder-wrap{top:53%;height:240px}
+ .folder-body{height:180px}
+ .folder-lid{height:90px}
+ .folder-lock{top:75px}
+ .folder-emblem{top:115px}
+ .folder-title{bottom:20px}
+ .hint{bottom:6%;font-size:20px;padding:0 20px}
+ .sound{top:12px;right:12px}
+}
+</style>
+</head>
+<body>
+
+<main class="scene" id="scene">
+ <div class="sky-glow"></div>
+ <div class="stars"></div>
+ <div class="moon"></div>
+ <div class="horizon"></div>
+ <div class="city"></div>
+ <div class="tree-line"></div>
+ <div class="snow"></div>
+
+ <header class="header">
+  <div class="eyebrow">A magical winter story</div>
+  <div class="heading">Christmas <span>Magic</span></div>
+  <div class="subheading">ИСТОРИЯ ОДНОГО НОВОГОДНЕГО ЧУДА</div>
+ </header>
+
+ <button class="sound" id="sound">♫ ЗВУК ВКЛ</button>
+ <button class="start" id="start">НАЧАТЬ ИСТОРИЮ</button>
+
+ <!-- Дед Мороз: лицо, борода и усы разделены -->
+ <svg class="santa" id="santa" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="coat" x1="0" x2="1" y1="0" y2="1">
+    <stop stop-color="#e34a4e"/><stop offset="1" stop-color="#8f182b"/>
+   </linearGradient>
+   <linearGradient id="gold" x1="0" x2="1">
+    <stop stop-color="#fff0bd"/><stop offset="1" stop-color="#b77c39"/>
+   </linearGradient>
+   <linearGradient id="skin" x1="0" x2="0.8" y1="0" y2="1">
+    <stop stop-color="#ffdfbd"/><stop offset="1" stop-color="#d99c78"/>
+   </linearGradient>
+  </defs>
+
+  <!-- Сани -->
+  <path d="M25 177 Q110 213 225 180 Q310 154 380 178 Q430 197 482 172"
+   fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M48 181 Q120 213 220 188" fill="none" stroke="#fff0d1" stroke-width="3"/>
+
+  <!-- Мешок -->
+  <path d="M335 75 Q355 38 411 56 Q461 72 455 125 Q446 163 399 159 Q347 156 335 120Z"
+   fill="#a81e32" stroke="#eac58b" stroke-width="5"/>
+  <path d="M355 70 Q393 46 437 74" fill="none" stroke="#f4d8ac" stroke-width="8"/>
+
+  <!-- Тело -->
+  <path d="M145 83 Q200 48 270 85 L306 165 Q231 196 130 164Z"
+   fill="url(#coat)" stroke="#f6e3c9" stroke-width="8"/>
+  <path d="M209 69 L214 175" stroke="#f4e3c9" stroke-width="9"/>
+  <circle cx="214" cy="111" r="6" fill="#e9c27d"/>
+  <circle cx="218" cy="141" r="6" fill="#e9c27d"/>
+  <path d="M143 162 Q210 183 301 161" fill="none" stroke="#f6e3c9" stroke-width="10"/>
+
+  <!-- Руки -->
+  <path d="M150 103 Q104 120 90 79" fill="none" stroke="#b42639" stroke-width="25" stroke-linecap="round"/>
+  <circle cx="88" cy="76" r="15" fill="#f3e7d5"/>
+  <path d="M276 101 Q322 125 337 94" fill="none" stroke="#b42639" stroke-width="25" stroke-linecap="round"/>
+  <circle cx="340" cy="92" r="15" fill="#f3e7d5"/>
+
+  <!-- Голова и кожа -->
+  <ellipse cx="208" cy="59" rx="43" ry="43" fill="url(#skin)" stroke="#bd8064" stroke-width="1.5"/>
+
+  <!-- Борода: только нижняя часть лица -->
+  <path d="M169 71
+   Q159 86 166 105
+   Q170 120 184 125
+   Q188 151 208 158
+   Q228 151 233 125
+   Q248 119 253 103
+   Q259 86 247 70
+   Q238 91 224 94
+   Q208 100 191 93
+   Q178 88 169 71Z"
+   fill="#fffdf7" stroke="#dedbd4" stroke-width="2"/>
+
+  <!-- Пряди бороды -->
+  <path d="M181 103 Q177 123 193 137
+   M197 105 Q190 130 208 149
+   M219 105 Q229 130 215 150
+   M237 101 Q243 119 225 137"
+   fill="none" stroke="#e5e2dc" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Лицо: брови, глаза, нос -->
+  <path d="M184 47 Q194 40 202 47" fill="none" stroke="#76503d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M215 47 Q224 40 233 47" fill="none" stroke="#76503d" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="194" cy="57" rx="4" ry="5" fill="#49352c"/>
+  <ellipse cx="224" cy="57" rx="4" ry="5" fill="#49352c"/>
+  <circle cx="195" cy="56" r="1.3" fill="white"/>
+  <circle cx="225" cy="56" r="1.3" fill="white"/>
+  <ellipse cx="209" cy="69" rx="8" ry="6" fill="#d98f7c"/>
+  <ellipse cx="209" cy="67" rx="4" ry="2" fill="#f0b29b"/>
+
+  <!-- Усы: две отдельные аккуратные части -->
+  <path d="M207 75
+   Q195 68 184 75
+   Q177 82 184 86
+   Q195 87 207 79Z"
+   fill="#fff" stroke="#e3dfd8" stroke-width="1"/>
+  <path d="M211 75
+   Q223 68 234 75
+   Q241 82 234 86
+   Q223 87 211 79Z"
+   fill="#fff" stroke="#e3dfd8" stroke-width="1"/>
+
+  <!-- Улыбка -->
+  <path d="M199 88 Q209 94 219 88" fill="none" stroke="#9e5549" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Шапка -->
+  <path d="M163 35 Q175 -14 229 5 Q259 14 266 40 Q217 28 163 48Z"
+   fill="#bc2637" stroke="#f1dfca" stroke-width="5"/>
+  <path d="M163 42 Q215 24 265 43" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="229" cy="7" r="13" fill="#fff"/>
+
+  <!-- Пояс -->
+  <path d="M143 155 Q222 175 296 153" fill="none" stroke="#e9c58d" stroke-width="10"/>
+  <rect x="210" y="151" width="23" height="18" rx="3" fill="url(#gold)"/>
+ </svg>
+
+ <div class="gift red one" id="gift1"><i></i></div>
+ <div class="gift green two" id="gift2"><i></i></div>
+ <div class="gift blue three" id="gift3"><i></i></div>
+
+ <div class="folder-wrap" id="folderWrap">
+  <div class="folder" id="folder">
+   <div class="folder-body">
+    <div class="folder-emblem">✦</div>
+    <div class="folder-title">SPECIAL CHRISTMAS LETTER</div>
+   </div>
+   <div class="folder-lid"></div>
+   <div class="folder-lock"></div>
+  </div>
+ </div>
+
+ <article class="letter" id="letter">
+  <div class="ornament">✧ ✦ ✧</div>
+  <h2>С Новым годом!</h2>
+  <p>Пусть в новом году будет больше счастливых моментов, удивительных открытий и добрых сюрпризов.</p>
+  <p>Пусть мечты становятся реальностью, а каждый день приносит что-нибудь волшебное!</p>
+  <div class="sign">С теплом и праздничным настроением ✨</div>
+  <div class="seal">✦</div>
+ </article>
+
+ <div class="hint" id="hint">Нажми кнопку, чтобы начать волшебную историю</div>
+ <div class="flash" id="flash"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const start=$("start"), santa=$("santa"), folderWrap=$("folderWrap");
+const letter=$("letter"), hint=$("hint"), flash=$("flash");
+const scene=$("scene"), soundButton=$("sound");
+
+let stage=0;
+let soundEnabled=true;
+let audioContext=null;
+
+function initAudio(){
+ if(!audioContext){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(Audio) audioContext=new Audio();
+ }
+ if(audioContext&&audioContext.state==="suspended") audioContext.resume();
+}
+function playTone(freq,duration=.2,type="sine",volume=.08){
+ if(!soundEnabled)return;
+ initAudio();
+ if(!audioContext)return;
+ const oscillator=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ oscillator.type=type;
+ oscillator.frequency.setValueAtTime(freq,audioContext.currentTime);
+ gain.gain.setValueAtTime(volume,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+ oscillator.connect(gain);gain.connect(audioContext.destination);
+ oscillator.start();oscillator.stop(audioContext.currentTime+duration);
+}
+function bells(){
+ [660,880,990,1320].forEach((freq,index)=>{
+  setTimeout(()=>playTone(freq,.7,"sine",.09),index*110);
+ });
+}
+function swoosh(){
+ playTone(180,.25,"sawtooth",.035);
+ setTimeout(()=>playTone(110,.2,"sawtooth",.025),100);
+}
+function clickSound(){
+ playTone(420,.12,"triangle",.06);
+ setTimeout(()=>playTone(650,.18,"sine",.05),70);
+}
+function sparkle(){
+ flash.classList.remove("active");
+ void flash.offsetWidth;
+ flash.classList.add("active");
+}
+function shake(){
+ scene.classList.remove("shake");
+ void scene.offsetWidth;
+ scene.classList.add("shake");
+}
+function showHint(message){
+ hint.style.opacity="0";
+ setTimeout(()=>{
+  hint.textContent=message;
+  hint.style.opacity="1";
+ },180);
+}
+
+function startStory(){
+ if(stage!==0)return;
+ stage=1;
+ initAudio();
+ clickSound();
+ start.classList.add("hidden");
+ showHint("Дед Мороз уже спешит к нам...");
+ santa.classList.remove("fly");
+ void santa.offsetWidth;
+ santa.classList.add("fly");
+ swoosh();
+
+ const gifts=[$("gift1"),$("gift2"),$("gift3")];
+ gifts.forEach((gift,index)=>{
+  setTimeout(()=>{
+   gift.classList.remove("drop");
+   void gift.offsetWidth;
+   gift.classList.add("drop");
+   playTone(300+index*110,.18,"triangle",.05);
+  },1000+index*250);
+ });
+
+ setTimeout(()=>{
+  if(stage!==1)return;
+  shake();sparkle();swoosh();
+  folderWrap.classList.remove("show");
+  void folderWrap.offsetWidth;
+  folderWrap.classList.add("show");
+  stage=2;
+  showHint("Папка упала! Нажми на неё, чтобы открыть");
+ },2700);
+}
+
+function openFolder(){
+ if(stage!==2)return;
+ stage=3;
+ folderWrap.classList.add("open");
+ clickSound();shake();
+ showHint("Внутри спрятано письмо...");
+ setTimeout(()=>{
+  letter.classList.remove("show");
+  void letter.offsetWidth;
+  letter.classList.add("show");
+  bells();
+  showHint("Нажми на письмо, чтобы прочитать поздравление");
+ },550);
+}
+function openLetter(){
+ if(stage!==3)return;
+ stage=4;
+ letter.classList.add("expanded");
+ sparkle();bells();
+ showHint("С праздником! Пусть случится настоящее чудо!");
+}
+
+start.addEventListener("click",startStory);
+folderWrap.addEventListener("click",openFolder);
+letter.addEventListener("click",openLetter);
+
+soundButton.addEventListener("click",()=>{
+ soundEnabled=!soundEnabled;
+ soundButton.textContent=soundEnabled?"♫ ЗВУК ВКЛ":"♫ ЗВУК ВЫКЛ";
+ if(soundEnabled){initAudio();bells();}
+});
+</script>
+</body>
+</html>
