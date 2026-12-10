@@ -8,7 +8,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root { 
         --bg: #050505; 
-        --card: #121212; 
+        --card: rgba(18, 18, 18, 0.85); 
         --border: #262626; 
         --text: #ffffff; 
         --muted: #888; 
@@ -20,15 +20,40 @@
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
         background: var(--bg); color: var(--text); height: 100vh; 
         display: flex; align-items: center; justify-content: center; padding: 16px; 
-        background: radial-gradient(circle at 50% -20%, #1e1e1e 0%, #050505 70%); 
         overflow: hidden; 
     }
+
+    /* === АНИМИРОВАННЫЙ ФОН === */
+    #bg-particles {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+    }
+    .particle {
+        position: absolute;
+        background: #fff;
+        border-radius: 50%;
+        opacity: 0;
+        animation: floatUp linear infinite;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    }
+    @keyframes floatUp {
+        0% { transform: translateY(105vh) scale(1); opacity: 0; }
+        10% { opacity: 0.6; }
+        90% { opacity: 0.6; }
+        100% { transform: translateY(-5vh) scale(1.5); opacity: 0; }
+    }
+
+    /* === ЧАТ === */
     .chat { 
         width: 100%; max-width: 520px; height: 100%; max-height: 850px; 
         background: var(--card); border: 1px solid var(--border); 
         border-radius: 28px; display: flex; flex-direction: column; 
-        overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.03); 
-        position: relative; 
+        overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.05); 
+        position: relative; z-index: 1;
+        backdrop-filter: blur(20px);
     }
     
     /* Шапка */
@@ -100,7 +125,7 @@
     .typing span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
 
-    /* Файлы (МАГИЯ ЗДЕСЬ) */
+    /* Файлы (МАГИЯ) */
     .files-block { 
         align-self: flex-start; max-width: 95%; width: 100%; 
         display: flex; flex-direction: column; gap: 14px; 
@@ -115,53 +140,28 @@
         box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
         position: relative;
         overflow: hidden;
-        /* Начальное состояние для анимации */
         opacity: 0;
         transform: translateY(-50px) scale(0.8) rotateX(30deg);
         filter: blur(10px);
         transition: all 0.4s ease;
     }
-
-    /* Анимация вылета */
-    .file-card.animate-in {
-        animation: epicReveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    }
+    .file-card.animate-in { animation: epicReveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
     @keyframes epicReveal {
-        0% {
-            opacity: 0;
-            transform: translateY(-50px) scale(0.8) rotateX(30deg);
-            filter: blur(10px);
-            box-shadow: 0 0 60px rgba(255,255,255,0.8);
-        }
-        50% {
-            filter: blur(0);
-            box-shadow: 0 0 20px rgba(255,255,255,0.3);
-        }
-        100% {
-            opacity: 1;
-            transform: translateY(0) scale(1) rotateX(0);
-            filter: blur(0);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
+        0% { opacity: 0; transform: translateY(-50px) scale(0.8) rotateX(30deg); filter: blur(10px); box-shadow: 0 0 60px rgba(255,255,255,0.8); }
+        50% { filter: blur(0); box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0); filter: blur(0); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
     }
 
-    /* Блик по карточке */
     .file-card::after {
         content: '';
         position: absolute;
-        top: 0; left: -100%;
-        width: 50%; height: 100%;
+        top: 0; left: -100%; width: 50%; height: 100%;
         background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
         transform: skewX(-20deg);
         animation: shine 3s infinite;
     }
-
-    @keyframes shine {
-        0% { left: -100%; }
-        20% { left: 200%; }
-        100% { left: 200%; }
-    }
+    @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
 
     .file-card:hover { 
         border-color: rgba(255,255,255,0.3); 
@@ -190,15 +190,9 @@
     .file-btn:active { transform: scale(0.95); }
     .file-btn:disabled { opacity: 0.6; cursor: wait; transform: scale(0.95); }
 
-    /* Искры */
     .sparkle {
-        position: absolute;
-        width: 6px; height: 6px;
-        background: #fff;
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 10;
-        box-shadow: 0 0 10px #fff, 0 0 20px #44ff88;
+        position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%;
+        pointer-events: none; z-index: 10; box-shadow: 0 0 10px #fff, 0 0 20px #44ff88;
     }
 
     /* Поле ввода */
@@ -235,6 +229,9 @@
 </head>
 <body>
 
+<!-- ФОН С ЧАСТИЦАМИ -->
+<div id="bg-particles"></div>
+
 <div class="chat">
     <div class="chat-header">
         <div class="avatar">BW</div>
@@ -255,53 +252,62 @@
 <script>
 const TRIGGER = "обнова";
 
-// === ЗВУКИ (Web Audio API) ===
-let audioCtx = null;
-function initAudio() {
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// === ГЕНЕРАТОР ФОНОВЫХ ЧАСТИЦ ===
+function createBackgroundParticles() {
+    const container = document.getElementById('bg-particles');
+    const particleCount = 40; // Количество частиц на фоне
+
+    for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        
+        // Рандомные размеры, позиции и скорость
+        const size = Math.random() * 4 + 1;
+        const left = Math.random() * 100;
+        const duration = Math.random() * 20 + 10;
+        const delay = Math.random() * 20;
+
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${left}%`;
+        p.style.animationDuration = `${duration}s`;
+        p.style.animationDelay = `${delay}s`;
+
+        container.appendChild(p);
     }
 }
+
+// === ЗВУКИ ===
+let audioCtx = null;
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
 
 function playSound(type) {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
-
     const now = audioCtx.currentTime;
 
     if (type === 'send') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, now);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(600, now);
         osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
         osc.start(now); osc.stop(now + 0.1);
     } else if (type === 'files_appear') {
-        // Красивый аккорд "Та-да" (C, E, G)
         const notes = [523.25, 659.25, 783.99];
         notes.forEach((freq, i) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
             osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.type = 'triangle';
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0, now);
-            gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
+            osc.type = 'triangle'; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
-            osc.start(now + (i * 0.1)); 
-            osc.stop(now + (i * 0.1) + 0.8);
+            osc.start(now + (i * 0.1)); osc.stop(now + (i * 0.1) + 0.8);
         });
     } else if (type === 'click') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(400, now);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+        osc.type = 'square'; osc.frequency.setValueAtTime(400, now);
+        gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
         osc.start(now); osc.stop(now + 0.05);
     }
 }
@@ -316,29 +322,24 @@ function createSparkles(element) {
     for (let i = 0; i < 15; i++) {
         const sparkle = document.createElement('div');
         sparkle.className = 'sparkle';
-        // Ставим искру в случайное место на карточке
         sparkle.style.left = (relativeX + Math.random() * rect.width) + 'px';
         sparkle.style.top = (relativeY + Math.random() * rect.height) + 'px';
-        
         document.querySelector('.chat').appendChild(sparkle);
 
-        // Анимация полета искры
         const angle = Math.random() * Math.PI * 2;
         const velocity = 50 + Math.random() * 100;
         const tx = Math.cos(angle) * velocity;
-        const ty = Math.sin(angle) * velocity - 50; // немного вверх
+        const ty = Math.sin(angle) * velocity - 50;
 
         sparkle.animate([
             { transform: 'translate(0, 0) scale(1)', opacity: 1 },
             { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
-        ], {
-            duration: 800 + Math.random() * 500,
-            easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
-        }).onfinish = () => sparkle.remove();
+        ], { duration: 800 + Math.random() * 500, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' })
+        .onfinish = () => sparkle.remove();
     }
 }
 
-// === ОСНОВНАЯ ЛОГИКА ===
+// === ЛОГИКА ЧАТА ===
 const messagesEl = document.getElementById("messages");
 const inputEl = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
@@ -357,13 +358,34 @@ async function typing(ms=800) {
     t.remove(); 
 }
 
+// === ЭФФЕКТ ПЕЧАТНОЙ МАШИНКИ ===
 async function botSay(html, d=600) { 
-    await typing(d); 
+    await typing(d); // Пауза "печатает..."
     const el = document.createElement("div"); 
     el.className = "msg bot"; 
-    el.innerHTML = html; 
     messagesEl.appendChild(el); 
     scrollBottom(); 
+
+    // Извлекаем чистый текст для печати
+    const plainText = html.replace(/<[^>]+>/g, ''); 
+    let i = 0;
+    
+    // Возвращаем Promise, чтобы код ждал окончания печати
+    return new Promise((resolve) => {
+        const interval = setInterval(() => {
+            // Печатаем по одной букве
+            el.innerHTML = plainText.substring(0, i);
+            i++;
+            scrollBottom();
+            
+            if (i > plainText.length) {
+                clearInterval(interval);
+                el.innerHTML = html; // Вставляем финальный HTML с жирным шрифтом и т.д.
+                scrollBottom();
+                resolve();
+            }
+        }, 25); // Скорость печати (25мс на букву)
+    });
 }
 
 function userSay(t) { 
@@ -410,16 +432,13 @@ async function botSendFiles() {
             </div>`;
         
         const card = row.querySelector(".file-card");
-        
-        // Задержка для каскадного появления
         const delay = cardIndex * 300;
         cardIndex++;
 
-        // Запускаем анимацию и искры с задержкой
         setTimeout(() => {
             card.classList.add("animate-in");
-            playSound('files_appear'); // Звук для каждой карточки
-            createSparkles(card);      // Искры вокруг карточки
+            playSound('files_appear');
+            createSparkles(card);
         }, delay);
 
         row.querySelector(".file-btn").onclick = async () => { 
@@ -507,7 +526,9 @@ async function send() {
 sendBtn.onclick = send;
 inputEl.addEventListener("keypress", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
 
+// Запуск фона и приветствия при загрузке
 window.addEventListener("load", async () => {
+    createBackgroundParticles(); // Включаем летающие частицы
     await sleep(500);
     await botSay(`Привет, это я 👋<br><br>Хочешь получить последнее обновление <b>BlackWhite</b>?<br>Пиши <b>${TRIGGER}</b> 🔥`, 1000);
 });
