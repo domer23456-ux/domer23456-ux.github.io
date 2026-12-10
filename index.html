@@ -2,13 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Убираем зум на телефонах -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>BlackWhite Bot</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root { 
         --bg: #050505; 
-        --card: rgba(18, 18, 18, 0.85); 
+        --card: rgba(18, 18, 18, 0.95); 
         --border: #262626; 
         --text: #ffffff; 
         --muted: #888; 
@@ -16,28 +17,26 @@
         --user-bg: #ffffff;
         --accent: #44ff88;
     }
+    html, body {
+        height: 100%;
+        height: 100dvh; /* Динамическая высота для мобилок */
+        overflow: hidden;
+        touch-action: manipulation; /* Убирает задержку при клике */
+    }
     body { 
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-        background: var(--bg); color: var(--text); height: 100vh; 
-        display: flex; align-items: center; justify-content: center; padding: 16px; 
-        overflow: hidden; 
+        background: var(--bg); color: var(--text); 
+        display: flex; align-items: center; justify-content: center; 
     }
 
     /* === АНИМИРОВАННЫЙ ФОН === */
     #bg-particles {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        z-index: 0;
-        pointer-events: none;
-        overflow: hidden;
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 0; pointer-events: none; overflow: hidden;
     }
     .particle {
-        position: absolute;
-        background: #fff;
-        border-radius: 50%;
-        opacity: 0;
-        animation: floatUp linear infinite;
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        position: absolute; background: #fff; border-radius: 50%; opacity: 0;
+        animation: floatUp linear infinite; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
     }
     @keyframes floatUp {
         0% { transform: translateY(105vh) scale(1); opacity: 0; }
@@ -48,191 +47,148 @@
 
     /* === ЧАТ === */
     .chat { 
-        width: 100%; max-width: 520px; height: 100%; max-height: 850px; 
+        width: 100%; max-width: 520px; height: 100%; max-height: 100dvh; 
         background: var(--card); border: 1px solid var(--border); 
-        border-radius: 28px; display: flex; flex-direction: column; 
-        overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.05); 
-        position: relative; z-index: 1;
+        display: flex; flex-direction: column; 
+        overflow: hidden; position: relative; z-index: 1;
         backdrop-filter: blur(20px);
+        transition: height 0.1s ease;
     }
     
     /* Шапка */
     .chat-header { 
-        padding: 18px 22px; border-bottom: 1px solid var(--border); 
-        display: flex; align-items: center; gap: 16px; 
-        background: rgba(18, 18, 18, 0.8); backdrop-filter: blur(15px); 
-        user-select: none; z-index: 10; 
+        padding: 16px 20px; border-bottom: 1px solid var(--border); 
+        display: flex; align-items: center; gap: 14px; 
+        background: rgba(18, 18, 18, 0.9); backdrop-filter: blur(15px); 
+        user-select: none; z-index: 10; flex-shrink: 0;
     }
     .avatar { 
-        width: 48px; height: 48px; border-radius: 50%; 
+        width: 44px; height: 44px; border-radius: 50%; 
         background: linear-gradient(135deg, #fff, #999); 
         color: #000; display: flex; align-items: center; justify-content: center; 
-        font-weight: 900; font-size: 18px; box-shadow: 0 4px 15px rgba(255,255,255,0.15); 
+        font-weight: 900; font-size: 16px; 
     }
     .chat-header .info { flex: 1; }
-    .chat-header .name { font-weight: 700; font-size: 17px; letter-spacing: -0.3px; }
-    .chat-header .status { 
-        font-size: 13px; color: var(--muted); 
-        display: flex; align-items: center; gap: 6px; margin-top: 4px; 
-    }
+    .chat-header .name { font-weight: 700; font-size: 16px; }
+    .chat-header .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .status::before { 
-        content: ''; width: 8px; height: 8px; 
-        background: var(--accent); border-radius: 50%; 
+        content: ''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; 
         box-shadow: 0 0 12px var(--accent); animation: pulse 2s infinite; 
     }
-    @keyframes pulse { 0% { opacity: 1; box-shadow: 0 0 12px var(--accent); } 50% { opacity: 0.6; box-shadow: 0 0 4px var(--accent); } 100% { opacity: 1; box-shadow: 0 0 12px var(--accent); } }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
     /* Сообщения */
     .messages { 
-        flex: 1; overflow-y: auto; padding: 24px; 
-        display: flex; flex-direction: column; gap: 16px; 
-        scroll-behavior: smooth; 
+        flex: 1; overflow-y: auto; padding: 20px; 
+        display: flex; flex-direction: column; gap: 14px; 
+        scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
     }
-    .messages::-webkit-scrollbar { width: 6px; }
-    .messages::-webkit-scrollbar-thumb { background: #333; border-radius: 6px; }
+    .messages::-webkit-scrollbar { display: none; } /* Прячем скроллбар на мобилках */
     
     .msg { 
-        max-width: 85%; padding: 14px 20px; border-radius: 22px; 
-        font-size: 15px; line-height: 1.5; word-wrap: break-word; 
+        max-width: 88%; padding: 12px 18px; border-radius: 20px; 
+        font-size: 15px; line-height: 1.45; word-wrap: break-word; 
         animation: bubbleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
-        opacity: 0; transform: scale(0.9) translateY(15px); 
+        opacity: 0; transform: scale(0.9) translateY(10px); 
     }
     @keyframes bubbleIn { to { opacity: 1; transform: scale(1) translateY(0); } }
     
     .msg.bot { 
         align-self: flex-start; background: var(--bot-bg); 
-        border: 1px solid rgba(255,255,255,0.06); border-bottom-left-radius: 6px; 
-        backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        border: 1px solid rgba(255,255,255,0.06); border-bottom-left-radius: 4px; 
     }
     .msg.user { 
         align-self: flex-end; background: var(--user-bg); color: #000; 
-        border-bottom-right-radius: 6px; font-weight: 500; box-shadow: 0 4px 15px rgba(255,255,255,0.05); 
+        border-bottom-right-radius: 4px; font-weight: 500; 
     }
 
     /* Индикатор печати */
     .typing { 
-        align-self: flex-start; display: flex; gap: 6px; 
-        padding: 18px 22px; background: var(--bot-bg); 
-        border-radius: 22px; border-bottom-left-radius: 6px; 
+        align-self: flex-start; display: flex; gap: 5px; 
+        padding: 16px 20px; background: var(--bot-bg); 
+        border-radius: 20px; border-bottom-left-radius: 4px; 
         border: 1px solid rgba(255,255,255,0.06); 
         animation: bubbleIn 0.3s forwards; opacity: 0; 
     }
-    .typing span { 
-        width: 8px; height: 8px; background: var(--muted); 
-        border-radius: 50%; animation: bounce 1.4s infinite; 
-    }
+    .typing span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: bounce 1.4s infinite; }
     .typing span:nth-child(2) { animation-delay: 0.2s; }
     .typing span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
 
-    /* Файлы (МАГИЯ) */
+    /* Файлы */
     .files-block { 
         align-self: flex-start; max-width: 95%; width: 100%; 
-        display: flex; flex-direction: column; gap: 14px; 
+        display: flex; flex-direction: column; gap: 12px; 
         perspective: 1200px;
     }
-    
     .file-card { 
-        display: flex; align-items: center; gap: 16px; padding: 16px 18px; 
+        display: flex; align-items: center; gap: 14px; padding: 14px 16px; 
         background: linear-gradient(145deg, #1e1e1e, #151515); 
-        border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; 
-        color: var(--text); text-decoration: none; 
-        box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
-        position: relative;
-        overflow: hidden;
-        opacity: 0;
-        transform: translateY(-50px) scale(0.8) rotateX(30deg);
-        filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; 
+        color: var(--text); position: relative; overflow: hidden;
+        opacity: 0; transform: translateY(-30px) scale(0.9); filter: blur(5px);
         transition: all 0.4s ease;
     }
-    .file-card.animate-in { animation: epicReveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    .file-card.animate-in { animation: epicReveal 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
     @keyframes epicReveal {
-        0% { opacity: 0; transform: translateY(-50px) scale(0.8) rotateX(30deg); filter: blur(10px); box-shadow: 0 0 60px rgba(255,255,255,0.8); }
-        50% { filter: blur(0); box-shadow: 0 0 20px rgba(255,255,255,0.3); }
-        100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0); filter: blur(0); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-    }
-
-    .file-card::after {
-        content: '';
-        position: absolute;
-        top: 0; left: -100%; width: 50%; height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-        transform: skewX(-20deg);
-        animation: shine 3s infinite;
-    }
-    @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
-
-    .file-card:hover { 
-        border-color: rgba(255,255,255,0.3); 
-        transform: translateY(-5px) scale(1.02); 
-        box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 0 20px rgba(255,255,255,0.05); 
+        0% { opacity: 0; transform: translateY(-30px) scale(0.9); filter: blur(5px); box-shadow: 0 0 40px rgba(255,255,255,0.6); }
+        100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
     }
     
-    .file-icon { 
-        width: 48px; height: 48px; border-radius: 14px; 
-        background: rgba(255,255,255,0.08); display: flex; 
-        align-items: center; justify-content: center; font-size: 24px; 
-        transition: transform 0.3s;
-    }
-    .file-card:hover .file-icon { transform: scale(1.1) rotate(5deg); }
-    
+    .file-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .file-info { flex: 1; min-width: 0; }
-    .file-name { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .file-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .file-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
     
     .file-btn { 
-        font-size: 13px; padding: 10px 18px; border-radius: 12px; 
+        font-size: 14px; padding: 12px 18px; border-radius: 12px; 
         font-weight: 700; background: #fff; color: #000; cursor: pointer; border: none; 
-        transition: all 0.2s; position: relative; z-index: 2;
+        transition: transform 0.1s; position: relative; z-index: 2;
     }
-    .file-btn:hover { transform: scale(1.05); background: #e0e0e0; }
-    .file-btn:active { transform: scale(0.95); }
-    .file-btn:disabled { opacity: 0.6; cursor: wait; transform: scale(0.95); }
+    .file-btn:active { transform: scale(0.92); }
+    .file-btn:disabled { opacity: 0.6; }
 
-    .sparkle {
-        position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%;
-        pointer-events: none; z-index: 10; box-shadow: 0 0 10px #fff, 0 0 20px #44ff88;
-    }
+    .sparkle { position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 10; box-shadow: 0 0 10px #fff, 0 0 20px #44ff88; }
 
     /* Поле ввода */
     .input-area { 
-        padding: 18px 22px; border-top: 1px solid var(--border); 
-        display: flex; gap: 14px; background: rgba(18, 18, 18, 0.8); 
-        backdrop-filter: blur(15px); z-index: 10; 
+        padding: 14px 16px; 
+        padding-bottom: max(14px, env(safe-area-inset-bottom)); /* Для айфонов с полоской снизу */
+        border-top: 1px solid var(--border); 
+        display: flex; gap: 10px; background: rgba(18, 18, 18, 0.95); 
+        z-index: 10; flex-shrink: 0;
     }
     .input-area input { 
-        flex: 1; padding: 16px 22px; background: #050505; 
-        border: 1px solid var(--border); border-radius: 28px; 
-        color: var(--text); font-size: 15px; outline: none; 
-        font-family: inherit; transition: all 0.3s; 
+        flex: 1; padding: 14px 18px; background: #050505; 
+        border: 1px solid var(--border); border-radius: 24px; 
+        color: var(--text); font-size: 16px; /* 16px чтобы iOS не делал зум */
+        outline: none; font-family: inherit; 
     }
-    .input-area input:focus { border-color: rgba(255,255,255,0.3); box-shadow: 0 0 0 4px rgba(255,255,255,0.03); }
+    .input-area input:focus { border-color: rgba(255,255,255,0.3); }
     
     .send-btn { 
-        width: 54px; height: 54px; border-radius: 50%; 
+        width: 48px; height: 48px; border-radius: 50%; 
         background: #fff; color: #000; border: none; 
-        cursor: pointer; font-size: 22px; display: flex; 
-        align-items: center; justify-content: center; 
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-        box-shadow: 0 5px 15px rgba(255,255,255,0.1);
+        cursor: pointer; font-size: 20px; display: flex; 
+        align-items: center; justify-content: center; flex-shrink: 0;
+        transition: transform 0.2s; 
     }
-    .send-btn:hover { transform: scale(1.08) rotate(-10deg); background: #eee; }
     .send-btn:active { transform: scale(0.9); }
-    .send-btn:disabled { opacity: 0.3; transform: scale(0.9); cursor: not-allowed; }
+    .send-btn:disabled { opacity: 0.3; }
 
-    @media (max-width: 480px) { 
-        body { padding: 0; background: var(--bg); } 
-        .chat { border-radius: 0; max-height: 100vh; height: 100vh; border: none; box-shadow: none; } 
+    /* На компьютере добавляем красивые рамки, на телефоне - на весь экран */
+    @media (min-width: 481px) {
+        body { padding: 16px; background: radial-gradient(circle at 50% -20%, #1e1e1e 0%, #050505 70%); }
+        .chat { border-radius: 28px; box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.05); }
     }
 </style>
 </head>
 <body>
 
-<!-- ФОН С ЧАСТИЦАМИ -->
 <div id="bg-particles"></div>
 
-<div class="chat">
+<div class="chat" id="chatContainer">
     <div class="chat-header">
         <div class="avatar">BW</div>
         <div class="info">
@@ -244,7 +200,7 @@
     <div class="messages" id="messages"></div>
 
     <div class="input-area">
-        <input type="text" id="input" placeholder="Напиши сообщение..." autocomplete="off">
+        <input type="text" id="input" placeholder="Сообщение..." autocomplete="off">
         <button class="send-btn" id="sendBtn">➤</button>
     </div>
 </div>
@@ -252,17 +208,18 @@
 <script>
 const TRIGGER = "обнова";
 
-// === ГЕНЕРАТОР ФОНОВЫХ ЧАСТИЦ ===
+// === ФОН (Адаптация под телефон) ===
 function createBackgroundParticles() {
     const container = document.getElementById('bg-particles');
-    const particleCount = 40; // Количество частиц на фоне
+    const isMobile = window.innerWidth <= 768;
+    // На телефоне меньше частиц, чтобы не жрало батарею
+    const particleCount = isMobile ? 15 : 40; 
 
     for (let i = 0; i < particleCount; i++) {
         const p = document.createElement('div');
         p.className = 'particle';
         
-        // Рандомные размеры, позиции и скорость
-        const size = Math.random() * 4 + 1;
+        const size = isMobile ? Math.random() * 2 + 1 : Math.random() * 4 + 1; // Мелкие на телефоне
         const left = Math.random() * 100;
         const duration = Math.random() * 20 + 10;
         const delay = Math.random() * 20;
@@ -319,7 +276,7 @@ function createSparkles(element) {
     const relativeX = rect.left - chatRect.left;
     const relativeY = rect.top - chatRect.top;
 
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 12; i++) {
         const sparkle = document.createElement('div');
         sparkle.className = 'sparkle';
         sparkle.style.left = (relativeX + Math.random() * rect.width) + 'px';
@@ -327,19 +284,31 @@ function createSparkles(element) {
         document.querySelector('.chat').appendChild(sparkle);
 
         const angle = Math.random() * Math.PI * 2;
-        const velocity = 50 + Math.random() * 100;
+        const velocity = 30 + Math.random() * 70;
         const tx = Math.cos(angle) * velocity;
-        const ty = Math.sin(angle) * velocity - 50;
+        const ty = Math.sin(angle) * velocity - 30;
 
         sparkle.animate([
             { transform: 'translate(0, 0) scale(1)', opacity: 1 },
             { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
-        ], { duration: 800 + Math.random() * 500, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' })
+        ], { duration: 800 + Math.random() * 400, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' })
         .onfinish = () => sparkle.remove();
     }
 }
 
-// === ЛОГИКА ЧАТА ===
+// === КОРРЕКТИРОВКА ПОД КЛАВИАТУРУ (МОБИЛКИ) ===
+// Это заставляет окно чата сжиматься, когда открывается клавиатура, чтобы поле ввода не улетало вниз
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+        const chat = document.getElementById('chatContainer');
+        if (window.innerWidth <= 480) {
+            chat.style.height = `${window.visualViewport.height}px`;
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+    });
+}
+
+// === ЛОГИКА ===
 const messagesEl = document.getElementById("messages");
 const inputEl = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
@@ -349,74 +318,46 @@ const scrollBottom = () => messagesEl.scrollTop = messagesEl.scrollHeight;
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 async function typing(ms=800) { 
-    const t = document.createElement("div"); 
-    t.className = "typing"; 
-    t.innerHTML = "<span></span><span></span><span></span>"; 
-    messagesEl.appendChild(t); 
-    scrollBottom(); 
-    await sleep(ms); 
-    t.remove(); 
+    const t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<span></span><span></span><span></span>"; 
+    messagesEl.appendChild(t); scrollBottom(); await sleep(ms); t.remove(); 
 }
 
-// === ЭФФЕКТ ПЕЧАТНОЙ МАШИНКИ ===
 async function botSay(html, d=600) { 
-    await typing(d); // Пауза "печатает..."
-    const el = document.createElement("div"); 
-    el.className = "msg bot"; 
-    messagesEl.appendChild(el); 
-    scrollBottom(); 
+    await typing(d); 
+    const el = document.createElement("div"); el.className = "msg bot"; messagesEl.appendChild(el); scrollBottom(); 
 
-    // Извлекаем чистый текст для печати
     const plainText = html.replace(/<[^>]+>/g, ''); 
     let i = 0;
-    
-    // Возвращаем Promise, чтобы код ждал окончания печати
     return new Promise((resolve) => {
         const interval = setInterval(() => {
-            // Печатаем по одной букве
             el.innerHTML = plainText.substring(0, i);
-            i++;
-            scrollBottom();
-            
+            i++; scrollBottom();
             if (i > plainText.length) {
                 clearInterval(interval);
-                el.innerHTML = html; // Вставляем финальный HTML с жирным шрифтом и т.д.
-                scrollBottom();
+                el.innerHTML = html; scrollBottom();
                 resolve();
             }
-        }, 25); // Скорость печати (25мс на букву)
+        }, 25); 
     });
 }
 
 function userSay(t) { 
-    const el = document.createElement("div"); 
-    el.className = "msg user"; 
-    el.textContent = t; 
-    messagesEl.appendChild(el); 
-    scrollBottom(); 
-    playSound('send'); 
+    const el = document.createElement("div"); el.className = "msg user"; el.textContent = t; 
+    messagesEl.appendChild(el); scrollBottom(); playSound('send'); 
 }
 
 async function botSendFiles() {
     let allFiles = [];
-    try {
-        const res = await fetch('files.json?t=' + Date.now());
-        allFiles = await res.json();
-    } catch (e) {
-        await botSay("😕 Не удалось загрузить список файлов."); return;
-    }
+    try { const res = await fetch('files.json?t=' + Date.now()); allFiles = await res.json(); } 
+    catch (e) { await botSay("😕 Не удалось загрузить список файлов."); return; }
     
     const pcFiles = allFiles.filter(f => f.platform === 'pc' || !f.platform);
     const mobileFiles = allFiles.filter(f => f.platform === 'mobile');
 
-    if (!pcFiles.length && !mobileFiles.length) { 
-        await botSay("😕 Файлов пока нет. Админ ещё не загрузил их."); return; 
-    }
+    if (!pcFiles.length && !mobileFiles.length) { await botSay("😕 Файлов пока нет."); return; }
 
     await typing(600);
-    const wrap = document.createElement("div"); 
-    wrap.className = "files-block";
-
+    const wrap = document.createElement("div"); wrap.className = "files-block";
     let cardIndex = 0;
 
     const createCard = (f) => {
@@ -424,111 +365,74 @@ async function botSendFiles() {
         row.innerHTML = `
             <div class="file-card">
                 <div class="file-icon">${f.platform === 'mobile' ? '📱' : '💻'}</div>
-                <div class="file-info">
-                    <div class="file-name">${esc(f.name)}</div>
-                    <div class="file-meta">Готов к скачиванию</div>
-                </div>
+                <div class="file-info"><div class="file-name">${esc(f.name)}</div><div class="file-meta">Готов к скачиванию</div></div>
                 <button class="file-btn">Скачать</button>
             </div>`;
         
         const card = row.querySelector(".file-card");
-        const delay = cardIndex * 300;
-        cardIndex++;
+        const delay = cardIndex * 300; cardIndex++;
 
         setTimeout(() => {
-            card.classList.add("animate-in");
-            playSound('files_appear');
-            createSparkles(card);
+            card.classList.add("animate-in"); playSound('files_appear'); createSparkles(card);
         }, delay);
 
         row.querySelector(".file-btn").onclick = async () => { 
             playSound('click');
             try {
-                const btn = row.querySelector(".file-btn");
-                const originalText = btn.textContent;
-                btn.textContent = "Загрузка...";
-                btn.disabled = true;
+                const btn = row.querySelector(".file-btn"); const originalText = btn.textContent;
+                btn.textContent = "Ждите..."; btn.disabled = true;
 
-                const response = await fetch(f.url);
-                if (!response.ok) throw new Error("Ошибка сети");
+                const response = await fetch(f.url); if (!response.ok) throw new Error("Ошибка");
                 const text = await response.text();
-
                 const blob = new Blob([text], { type: 'text/html' });
                 const url = window.URL.createObjectURL(blob);
                 
-                const a = document.createElement("a");
-                a.style.display = "none";
-                a.href = url;
-                
-                let fileName = f.name || f.url.split('/').pop();
-                if (!fileName.endsWith('.html')) fileName += '.html';
+                const a = document.createElement("a"); a.style.display = "none"; a.href = url;
+                let fileName = f.name || f.url.split('/').pop(); if (!fileName.endsWith('.html')) fileName += '.html';
                 a.download = fileName; 
                 
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-
-                btn.textContent = originalText;
-                btn.disabled = false;
-            } catch (e) {
-                alert("Ошибка скачивания: " + e.message);
-                btn.textContent = "Скачать";
-                btn.disabled = false;
-            }
+                document.body.appendChild(a); a.click(); window.URL.revokeObjectURL(url); document.body.removeChild(a);
+                btn.textContent = originalText; btn.disabled = false;
+            } catch (e) { alert("Ошибка: " + e.message); btn.textContent = "Скачать"; btn.disabled = false; }
         };
-        
         wrap.appendChild(row);
     };
 
     if (pcFiles.length) {
-        const t1 = document.createElement("div"); t1.style.cssText = "font-size:13px; color:#888; margin-bottom:6px; margin-top:10px; text-transform:uppercase; letter-spacing:1px; font-weight:700;"; t1.innerHTML = "💻 Для компьютера"; wrap.appendChild(t1);
+        const t1 = document.createElement("div"); t1.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; font-weight:700;"; t1.innerHTML = "💻 Для ПК"; wrap.appendChild(t1);
         pcFiles.forEach(createCard);
     }
     if (mobileFiles.length) {
-        const t2 = document.createElement("div"); t2.style.cssText = "font-size:13px; color:#888; margin-bottom:6px; margin-top:10px; text-transform:uppercase; letter-spacing:1px; font-weight:700;"; t2.innerHTML = "📱 Для телефона"; wrap.appendChild(t2);
+        const t2 = document.createElement("div"); t2.style.cssText = "font-size:12px; color:#888; margin-bottom:4px; margin-top:8px; text-transform:uppercase; font-weight:700;"; t2.innerHTML = "📱 Для Телефона"; wrap.appendChild(t2);
         mobileFiles.forEach(createCard);
     }
 
-    messagesEl.appendChild(wrap); 
-    scrollBottom();
+    messagesEl.appendChild(wrap); scrollBottom();
 }
 
 async function handle(text) {
     const lower = text.toLowerCase().trim();
-    
     if (lower.includes(TRIGGER)) { 
         await botSay(`Самое последнее обновление игры <b>BlackWhite</b>. Выбирай 👇`); 
-        await botSendFiles(); 
-        return; 
+        await botSendFiles(); return; 
     }
-    
     if (["привет","хай","ку","hello","hi"].some(w => lower.includes(w))) { 
-        await botSay(`Привет 👋 Напиши <b>${TRIGGER}</b> для получения обновления.`); 
-        return; 
+        await botSay(`Привет 👋 Напиши <b>${TRIGGER}</b> для получения обновления.`); return; 
     }
     await botSay(`🤔 Напиши <b>${TRIGGER}</b> — получишь файлы.`, 600);
 }
 
 async function send() { 
-    const text = inputEl.value.trim(); 
-    if (!text) return; 
-    
-    initAudio(); 
-    userSay(text); 
-    inputEl.value = ""; 
-    sendBtn.disabled = true; 
-    await handle(text); 
-    sendBtn.disabled = false; 
-    inputEl.focus(); 
+    const text = inputEl.value.trim(); if (!text) return; 
+    initAudio(); userSay(text); inputEl.value = ""; sendBtn.disabled = true; 
+    await handle(text); sendBtn.disabled = false; inputEl.focus(); 
 }
 
 sendBtn.onclick = send;
 inputEl.addEventListener("keypress", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
 
-// Запуск фона и приветствия при загрузке
 window.addEventListener("load", async () => {
-    createBackgroundParticles(); // Включаем летающие частицы
+    createBackgroundParticles(); 
     await sleep(500);
     await botSay(`Привет, это я 👋<br><br>Хочешь получить последнее обновление <b>BlackWhite</b>?<br>Пиши <b>${TRIGGER}</b> 🔥`, 1000);
 });
